@@ -79,6 +79,7 @@ h1{margin:0;font:700 19px var(--fd)}
 #me{pointer-events:auto;border:0;background:var(--accent);color:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
 #navgo{position:absolute;left:8px;bottom:8px;z-index:2;background:#1a73e8;color:#fff;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}#navgo[hidden]{display:none}
 .pin.tk{margin-left:8px;color:#d4577a}
+#dlg{position:fixed;inset:0;background:rgba(20,20,40,.45);display:grid;place-items:center;z-index:99}#dlg[hidden]{display:none}#dlg .box{background:var(--surface);border-radius:18px;padding:18px;width:min(86vw,340px);box-shadow:var(--shadow);font-size:13px}#dlg input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:6px 0}#dlg .row{display:flex;gap:8px;margin-top:10px}#dlg button{flex:1;padding:9px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;cursor:pointer}#dlg #pcl{background:var(--line);color:var(--ink,#333)}#pr a{display:inline-block;margin:6px 8px 0 0;color:var(--sky-ink)}
 footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
 .bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
 .hint{font-size:11.5px;color:var(--muted);text-align:center}
@@ -184,8 +185,8 @@ const rail=document.getElementById('rail'),chips=document.getElementById('chips'
 const q=encodeURIComponent;
 const gm=(o,d,m)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+q(o):'')+'&destination='+q(d)+'&travelmode='+m;
 const HJ='https://gywjd239.github.io/tokyo-trip/';
-const TK=[[/인천 출발|ZE608|이스타항공|세관 확인/,'#passes','항공권'],[/^체크인|^체크아웃/,'#stays','숙소 확정서'],[/치이카와파크 입장/,'#stays','입장권'],[/크리스마스 마켓/,'#stays','당첨 티켓']];
-const tkLink=x=>{const t=TK.find(r=>r[0].test(x.title));return t?'<a class="pin tk" target="_blank" rel="noopener" href="'+HJ+t[1]+'">🎫 '+t[2]+' 보기 (효정 사이트)</a>':'';};
+const TK=[[/인천 출발/,'#passes','항공권','lj211'],[/ZE608|이스타항공|세관 확인/,'#passes','항공권','ze608'],[/^체크인|^체크아웃/,'#stays','숙소 확정서','hotel'],[/치이카와파크 입장/,'#stays','입장권','park'],[/크리스마스 마켓/,'#stays','당첨 티켓','']];
+const tkLink=x=>{const t=TK.find(r=>r[0].test(x.title));return t?(t[3]?'<button class="pin tk dec" type="button" data-doc="'+t[3]+'">🔓 '+t[2]+' PDF</button>':'')+'<a class="pin tk" target="_blank" rel="noopener" href="'+HJ+t[1]+'">🎫 효정 사이트</a>':'';};
 const els=[];let curDay=0;const dayFirst={};
 let lastT='09:00',dd=1;
 D.forEach((x,i)=>{
@@ -357,6 +358,31 @@ function locate(cb,silent){
   e=>{if(!silent)tag('위치 권한이 필요합니다 (브라우저 주소창 옆 자물쇠에서 허용)');},{enableHighAccuracy:true,timeout:15000});}
 document.getElementById('me').onclick=()=>locate(()=>{if(gready&&myPos){gmap.panTo(myPos);gmap.setZoom(15);tag('📍 현재 위치');}});
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
+
+// ---- 암호화 티켓 PDF (AES-256-GCM, 키=PBKDF2 600k회). 비밀번호는 이 기기에만 저장
+let ENC=null;
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decDoc(name,pw){
+ if(!ENC)ENC=await fetch('tickets.enc.json').then(r=>r.json());
+ const f=ENC.files[name];if(!f)throw new Error('문서 없음');
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct)));
+}
+const dlg=document.createElement('div');dlg.id='dlg';dlg.hidden=true;document.body.appendChild(dlg);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.hidden=true;});
+function askPw(name,msgTxt){
+ let saved='';try{saved=localStorage.getItem('tl_pw')||''}catch(e){}
+ dlg.hidden=false;dlg.innerHTML='<div class="box"><b>🔒 티켓 PDF 열기</b><p>'+(msgTxt||'비밀번호를 입력하세요 (이 기기에만 저장)')+'</p><input id="pw" type="password" autocomplete="off" value="'+saved.replace(/"/g,'')+'"><div id="pr"></div><div class="row"><button id="pgo" type="button">열기</button><button id="pcl" type="button">닫기</button></div></div>';
+ const go=async()=>{const pw=document.getElementById('pw').value,pr=document.getElementById('pr');pr.textContent='복호화 중…';
+  try{const bytes=await decDoc(name,pw);try{localStorage.setItem('tl_pw',pw)}catch(e){}
+   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+   pr.innerHTML='✅ 복호화 완료 <a href="'+url+'" target="_blank" rel="noopener">📄 PDF 열기</a> <a href="'+url+'" download="'+name+'.pdf">⬇️ 저장</a>';}
+  catch(e){try{localStorage.removeItem('tl_pw')}catch(_){}pr.textContent='비밀번호가 틀렸거나 파일을 불러오지 못했습니다.';}};
+ document.getElementById('pgo').onclick=go;document.getElementById('pcl').onclick=()=>{dlg.hidden=true;};
+ if(saved)go();
+}
+rail.addEventListener('click',ev=>{const b=ev.target.closest('.dec');if(b)askPw(b.dataset.doc);});
 loadMaps();
 layout();update();
 document.fonts&&document.fonts.ready.then(()=>{layout();update();});
