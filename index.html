@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도쿄 여행 타임라인 (12/9~12/12)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f8fc;--surface:#fff;--surface2:#f1f2f9;--ink:#2f3150;--muted:#7b7f9c;--line:#e7e8f3;--accent:#f0677c;--accent-ink:#c94459;--blush:#ffe1e6;--butter:#fff0c7;--gold:#e9a93a;--sky:#dcebff;--sky-ink:#4a78c2;--mint:#d9f3e8;--mint-ink:#2f8a6c;--lilac:#ece6ff;--shadow:0 1px 2px rgba(47,49,80,.05),0 10px 30px rgba(120,110,170,.14);--fd:"Gowun Batang","Noto Serif KR",serif;--fb:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#171826;--surface:#23253a;--surface2:#2b2e47;--ink:#eceefb;--muted:#a0a4c4;--line:#33365a;--blush:#4a2a33;--butter:#4a4126;--sky:#26385a;--mint:#1f4136;--lilac:#352f5a;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb)}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#sp{width:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;font:700 19px var(--fd)}
+.orig{font-size:12px;color:var(--accent-ink);text-decoration:none;background:var(--blush);padding:6px 10px;border-radius:99px;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;padding:7px 12px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.now{background:var(--butter);color:var(--ink);border-color:var(--gold)}
+#rail{flex:1 1 0;min-height:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+.it{flex:none;will-change:transform,opacity}
+.stop{width:min(74vw,330px);background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:16px 18px 14px;border-top:5px solid var(--sky-ink)}
+.stop.ok{border-top-color:var(--mint-ink)}.stop.plan{border-top-color:var(--sky-ink)}.stop.draft{border-top-color:var(--gold)}
+.stop .t{font:700 26px var(--fd);letter-spacing:.5px}
+.stop h3{margin:2px 0 4px;font-size:18px;line-height:1.3}
+.stop .note{font-size:13px;color:var(--muted);line-height:1.5;margin:0;opacity:var(--f,1)}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.ok .badge{background:var(--mint);color:var(--mint-ink)}.plan .badge{background:var(--sky);color:var(--sky-ink)}.draft .badge{background:var(--butter);color:#9a6a10}
+.pin{display:inline-block;margin-top:10px;font-size:12px;color:var(--sky-ink);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:99px;background:var(--surface2)}
+.day{width:min(74vw,320px);text-align:center;background:linear-gradient(160deg,var(--blush),var(--lilac));border-radius:28px;padding:26px 18px;box-shadow:var(--shadow)}
+.day b{display:block;font:700 34px var(--fd)}.day span{display:block;margin-top:6px;font-size:15px}.day i{display:block;margin-top:10px;font-style:normal;font-size:12px;color:var(--muted)}
+.seg{width:min(92vw,540px);padding:0 10px}
+.sc{background:var(--surface2);border-radius:22px;padding:14px 16px 12px}
+.sc .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px}
+.sc .hd b{font-size:15px}.sc .hd em{font-style:normal;color:var(--muted);font-size:12px;text-align:right}
+.track{position:relative;height:84px;margin:6px 4px 0}
+.rail{position:absolute;left:0;right:0;bottom:26px;height:6px;border-radius:4px;background:var(--line)}
+.m-train .rail,.m-subway .rail,.m-local .rail{background:repeating-linear-gradient(90deg,var(--muted) 0 10px,transparent 10px 20px);height:4px;opacity:.5}
+.m-walk .rail{background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 14px);height:4px}
+.m-plane .rail{background:repeating-linear-gradient(90deg,var(--sky-ink) 0 4px,transparent 4px 12px);height:2px;opacity:.6}
+.m-bus .rail,.m-taxi .rail{background:repeating-linear-gradient(90deg,var(--muted) 0 22px,transparent 22px 34px);height:3px}
+.stn{position:absolute;bottom:22px;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--muted);transition:border-color .2s,background .2s}
+.stn.p{border-color:var(--accent);background:var(--accent)}
+.stn span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:var(--muted)}
+.veh{position:absolute;left:0;bottom:30px;width:52px;height:34px;will-change:transform}
+.veh svg{width:100%;height:100%;overflow:visible}
+.m-plane .veh{width:68px;height:36px}
+.m-train .veh{width:96px;height:30px;bottom:32px}
+.m-train .veh::before{content:'';position:absolute;right:92px;top:8px;width:60px;height:10px;background:repeating-linear-gradient(0deg,rgba(74,120,194,.45) 0 2px,transparent 2px 5px);-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.m-plane .veh::before{content:'';position:absolute;right:62px;top:17px;width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff);opacity:.9;filter:drop-shadow(0 0 1px var(--sky-ink))}
+.seg.on .m-plane .veh svg{animation:rattle .9s ease-in-out infinite}
+.seg.on .m-walk .veh svg{animation:bob .5s ease-in-out infinite}
+.seg.on .m-train .veh svg,.seg.on .m-subway .veh svg,.seg.on .m-local .veh svg{animation:rattle .25s linear infinite}
+.seg.on .m-bus .veh svg,.seg.on .m-taxi .veh svg{animation:rattle .35s linear infinite}
+.seg.on .legA{animation:legA .5s ease-in-out infinite}.seg.on .legB{animation:legB .5s ease-in-out infinite}
+.legA,.legB{transform-box:fill-box;transform-origin:50% 0}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes rattle{0%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes legA{0%,100%{transform:rotate(25deg)}50%{transform:rotate(-25deg)}}
+@keyframes legB{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(25deg)}}
+.btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.btn{font-size:12.5px;text-decoration:none;padding:8px 12px;border-radius:99px;background:var(--accent);color:#fff}
+.btn{border:0;font-family:inherit;cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.sc .tip{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.45}
+#map{flex:0 0 40%;position:relative;margin:0 10px 4px;border-radius:20px;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow)}
+#gm{position:absolute;inset:0}
+#mmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;color:var(--muted);z-index:1;background:var(--surface2)}
+#mmsg:empty{display:none}
+#mi{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2}
+#mt{pointer-events:auto;background:var(--surface);border-radius:14px;padding:6px 10px;font-size:12px;box-shadow:var(--shadow);max-width:72%;line-height:1.4}
+#me{pointer-events:auto;border:0;background:var(--accent);color:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
+footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.hint{font-size:11.5px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+  <div class="top"><h1>도쿄 여행 타임라인</h1><a class="orig" href="https://gywjd239.github.io/tokyo-trip/">효정이 만든 원본 일정 ↗</a></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div id="rail" aria-label="여행 타임라인, 좌우로 스크롤"></div>
+<div id="map"><div id="gm"></div><div id="mmsg">지도를 준비하는 중…</div><div id="mi"><span id="mt">경로를 보려면 카드를 넘겨보세요</span><button id="me" type="button">📍 내 위치</button></div></div>
+<footer>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="hint">↓ 아래로 스크롤하거나 좌우로 밀어서 이동 · 보고 있는 구간의 경로가 아래 지도에 표시됩니다</div>
+</footer>
+</div>
+<div id="sp"></div>
+<script src="config.js"></script>
+<script>
+const HOTEL="APA Hotel Higashi-Shinjuku Kabukicho Tower";
+const ICON={
+train:'<svg viewBox="0 0 96 30"><path d="M2 9 Q2 6 6 6 H60 C74 6 86 12 94 22 Q95 25 91 25 H6 Q2 25 2 22Z" fill="#fff" stroke="#c4cbe4" stroke-width="1"/><path d="M2 18 H93" stroke="#4a78c2" stroke-width="3"/><path d="M2 21.5 H92" stroke="#f0677c" stroke-width="1.4"/><g fill="#4a78c2"><rect x="8" y="10" width="6" height="5" rx="1.5"/><rect x="17" y="10" width="6" height="5" rx="1.5"/><rect x="26" y="10" width="6" height="5" rx="1.5"/><rect x="35" y="10" width="6" height="5" rx="1.5"/><rect x="44" y="10" width="6" height="5" rx="1.5"/></g><path d="M60 8 C70 8 78 12 84 16 L62 16Z" fill="#2f3150"/><rect x="6" y="25" width="84" height="3" rx="1.5" fill="#2f3150"/><rect x="14" y="1.5" width="14" height="3" rx="1.5" fill="#7b7f9c"/></svg>',
+subway:'<svg viewBox="0 0 52 34"><rect x="2" y="4" width="46" height="20" rx="8" fill="#2f8a6c"/><rect x="8" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="20" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="32" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="2" y="19" width="46" height="3" fill="#e9a93a"/><circle cx="13" cy="27" r="3.5" fill="#2f3150"/><circle cx="37" cy="27" r="3.5" fill="#2f3150"/></svg>',
+bus:'<svg viewBox="0 0 52 34"><rect x="3" y="3" width="46" height="22" rx="6" fill="#e9a93a"/><rect x="8" y="8" width="8" height="7" rx="2" fill="#fff"/><rect x="19" y="8" width="8" height="7" rx="2" fill="#fff"/><rect x="30" y="8" width="8" height="7" rx="2" fill="#fff"/><rect x="41" y="8" width="5" height="11" rx="2" fill="#dcebff"/><circle cx="14" cy="27" r="4" fill="#2f3150"/><circle cx="38" cy="27" r="4" fill="#2f3150"/></svg>',
+taxi:'<svg viewBox="0 0 52 34"><path d="M4 22v-6l6-2 6-8h18l7 8 7 2v6z" fill="#f0677c"/><path d="M18 8h14l5 6H13z" fill="#dcebff"/><circle cx="14" cy="24" r="4" fill="#2f3150"/><circle cx="38" cy="24" r="4" fill="#2f3150"/></svg>',
+walk:'<svg viewBox="0 0 52 34"><g transform="translate(18 0)"><circle cx="8" cy="5" r="4" fill="#2f3150"/><path d="M8 9 V19" stroke="#f0677c" stroke-width="4" stroke-linecap="round"/><path d="M8 12 L14 17" stroke="#f0677c" stroke-width="3" stroke-linecap="round"/><g class="legA"><path d="M8 19 V30" stroke="#2f3150" stroke-width="3.2" stroke-linecap="round"/></g><g class="legB"><path d="M8 19 V30" stroke="#7b7f9c" stroke-width="3.2" stroke-linecap="round"/></g></g></svg>'};
+const LOCAL='<svg viewBox="0 0 52 34"><rect x="2" y="4" width="46" height="20" rx="8" fill="#2f8a6c"/><rect x="8" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="20" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="32" y="9" width="8" height="7" rx="2" fill="#fff"/><rect x="2" y="19" width="46" height="3" fill="#e9a93a"/><circle cx="13" cy="27" r="3.5" fill="#2f3150"/><circle cx="37" cy="27" r="3.5" fill="#2f3150"/></svg>';
+const planeSvg=c=>'<svg viewBox="0 0 64 34"><path d="M10 14 L4 2 L13 2 L24 13Z" fill="'+c+'"/><path d="M9 18 L3 24 L11 24 L19 19Z" fill="#cfd5ea"/><path d="M4 18 C4 14 9 12 15 12 H50 C57 12 62 15 63 18 C62 21 57 23 50 23 H15 C9 23 4 22 4 18Z" fill="#fff" stroke="#c4cbe4" stroke-width="1"/><path d="M6 20.5 H60" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round"/><path d="M50 13.6 L58 14.4 Q61 16 60 17 H49Z" fill="#4a78c2"/><g fill="#7f98d6"><circle cx="18" cy="16" r="1.3"/><circle cx="23" cy="16" r="1.3"/><circle cx="28" cy="16" r="1.3"/><circle cx="33" cy="16" r="1.3"/><circle cx="38" cy="16" r="1.3"/><circle cx="43" cy="16" r="1.3"/></g><path d="M30 19 L19 31 L28 31 L45 19Z" fill="#e9ecf8" stroke="#c4cbe4" stroke-width="1"/><rect x="31" y="22" width="11" height="5.5" rx="2.7" fill="#aeb6d3"/><rect x="31" y="22" width="3" height="5.5" rx="1.5" fill="#8c95b8"/></svg>';
+const MODE={train:'🚄 특급열차',local:'🚆 일반열차',subway:'🚇 지하철',walk:'🚶 도보',bus:'🚌 버스',taxi:'🚕 택시',plane:'✈️ 항공'};
+const ST={ok:'확정',plan:'계획',draft:'초안·미정'};
+const D=[];
+const day=(n,date,theme)=>D.push({k:'day',n,date,theme});
+const S=(t,title,note,st,place)=>D.push({k:'stop',t,title,note,st,place});
+const G=(m,title,dur,fare,steps,from,to,tip)=>D.push({k:'seg',m,title,dur,fare,steps,from,to,tip});
+// ---- 12/9
+day(1,'12/9 (수)','신주쿠 & 긴자');
+S('07:30','인천 출발 · 진에어 LJ211','공항 05:00~05:30 도착. 나리타 09:55 도착','ok','Incheon International Airport');
+G('plane','인천 → 나리타','2시간 25분','',['인천','나리타 T3']);
+S('09:55','나리타 도착 · 입국','입국·짐 약 1시간. 입국 도장(면세용). 11:00경 Suica 구입','ok','Narita Airport Terminal 3');
+G('train','나리타 → 신주쿠','80~90분','N’EX 약 3,330엔',['나리타 T3','제2빌딩','신주쿠'],'Narita Airport Terminal 3','Shinjuku Station','리무진버스(90~120분)도 가능. T3→제2빌딩은 무료버스 5분');
+S('13:00','호텔 짐 보관','프런트 보관 (현장 확인). APA 히가시신주쿠 가부키초 타워','plan',HOTEL);
+G('walk','호텔 → 가부키초 타워','약 10분','',['호텔','가부키초 타워'],HOTEL,'Tokyu Kabukicho Tower');
+S('13:20','점심 · 가부키초 타워 푸드홀','도큐 가부키초 타워 2F 신주쿠 가부키hall','plan','Tokyu Kabukicho Tower');
+G('walk','푸드홀 → 호텔','약 10분','',['가부키초 타워','호텔'],'Tokyu Kabukicho Tower',HOTEL);
+S('15:00','체크인 · 휴식','체크인 15:00. 대욕장, 16:30 출발','ok',HOTEL);
+G('subway','호텔 → 긴자','약 25분','IC 약 210엔',['히가시신주쿠','신주쿠산초메','(마루노우치선)','긴자'],HOTEL,'Ginza Mitsukoshi');
+S('17:00','긴자 산책 · 데파치카','미쓰코시 지하 10:00~20:00 · GINZA SIX 10:30~20:30 · 주오도리 일루미네이션','plan','Ginza Mitsukoshi');
+G('walk','미쓰코시 → 긴자 하포','약 10분','',['미쓰코시','긴자 나인 3호관'],'Ginza Mitsukoshi','Ginza Happo Ginza Nine 3');
+S('18:30','저녁 · 긴자 하포 해산물 뷔페','2명 26,000엔, 120분. 10분 넘게 늦으면 취소 가능, 지각 시 03-6264-6825. 긴자 8-10 긴자 나인 3호관 B1F','ok','Ginza Happo Ginza Nine 3');
+G('subway','긴자 → 호텔','약 25분 (역 도보 7분 별도)','IC 약 210엔',['긴자','신주쿠산초메','히가시신주쿠'],'Ginza Nine 3',HOTEL);
+S('20:45','호텔 복귀','','plan',HOTEL);
+// ---- 12/10
+day(2,'12/10 (목)','이케부쿠로 치이카와파크 · 마쿠하리 마켓');
+S('09:30','호텔 출발','후쿠토신선 직통','plan',HOTEL);
+G('subway','호텔 → 이케부쿠로','약 7분','IC 약 180엔',['히가시신주쿠','니시와세다','조시가야','이케부쿠로'],HOTEL,'Sunshine City Ikebukuro');
+S('10:00','선샤인시티 캐릭터 숍','알파 2F, 10:00 개점. 입장 제한 확인 필요','plan','Sunshine City Ikebukuro');
+G('walk','선샤인시티 → 라멘집','도보','',['선샤인시티','라멘집'],'Sunshine City Ikebukuro','Ikebukuro Station');
+S('11:15','이른 점심 · 이케부쿠로 라멘','12시 전 입장으로 줄 회피. 12:05까지 파크 앞 도착','plan','Ikebukuro Station');
+G('walk','라멘집 → 치이카와파크','도보','',['라멘집','치이카와파크'],'Ikebukuro Station','Chiikawa Park Ikebukuro');
+S('12:20','치이카와파크 입장','입장 12:20~12:40. 효정 동반 필수, 2명 함께. 현금 불가(카드·IC), 코인로커 없음. 입장권 PDF는 예약 탭','ok','Chiikawa Park Ikebukuro');
+G('walk','치이카와파크 → 애니메이트','도보','',['치이카와파크','애니메이트'],'Chiikawa Park Ikebukuro','Animate Ikebukuro Main Store');
+S('14:30','애니메이트 이케부쿠로 본점','오토메로드. 15:20까지. 영업 11:00~21:00 (확인 필요)','plan','Animate Ikebukuro Main Store');
+G('local','이케부쿠로 → 마쿠하리토요스나','약 70분','',['이케부쿠로','신키바','(게이요선 각역)','마쿠하리토요스나'],'Ikebukuro Station','Makuhari-Toyosuna Station','게이요선 쾌속은 통과하니 각역정차를 탈 것');
+S('16:45','이온몰 마쿠하리신토신','역 바로 앞. 화장실·따뜻한 음료. 17:40 출발','plan','AEON Mall Makuhari Shintoshin');
+G('walk','이온몰 → 마켓 입구','약 5~10분','',['이온몰','마켓'],'AEON Mall Makuhari Shintoshin','Makuhari Toyosuna');
+S('18:00','치이카와 크리스마스 마켓','18:00 입장 회차. 티켓 화면 미리 준비, 바닷바람 대비 핫팩','ok','Makuhari Toyosuna');
+S('20:00','저녁','마켓 푸드 또는 이온몰 푸드코트','plan','AEON Mall Makuhari Shintoshin');
+G('local','마쿠하리 → 호텔','도쿄 경유 70~80분','',['마쿠하리토요스나','도쿄','신주쿠','히가시신주쿠'],'AEON Mall Makuhari Shintoshin',HOTEL);
+S('22:00','호텔 도착','22시경','plan',HOTEL);
+// ---- 12/11
+day(3,'12/11 (금)','가와고에 (시각은 초안)');
+S('09:00','호텔 출발 (초안)','후쿠토신선 → 도부 도조선 직통 A안, 세이부 코에도 B안. 직통 편수는 시간표 확인','draft',HOTEL);
+G('subway','호텔 → 가와고에','약 50분','',['히가시신주쿠','와코시','(도조선)','가와고에시'],HOTEL,'Kawagoeshi Station','B안(세이부 신주쿠→혼카와고에 약 55분)은 호텔에서 세이부신주쿠역까지 걸어야 함');
+S('10:30','가와고에 관광 (미정)','코에도 순환버스 vs 도보, 점심 장소 미정','draft','Kawagoe Kurazukuri Street');
+G('local','가와고에 → 신주쿠','약 50~60분','',['가와고에시','(도조선)','이케부쿠로','신주쿠'],'Kawagoeshi Station','Shinjuku Station','20:45 예약 기준 늦어도 19:30경 출발');
+S('20:45','저녁 · 욘파치 교죠 니시신주쿠점','해산물 이자카야, 23:00까지. 1인 약 4,000~8,000엔. 신주쿠역 서쪽 출구 도보 약 5분','ok','Yonpachi Gyojo Nishi-Shinjuku');
+G('walk','욘파치 → 호텔','약 15분','',['욘파치','호텔'],'Yonpachi Gyojo Nishi-Shinjuku',HOTEL);
+S('23:00','호텔 복귀','23:15경 도착. 위탁 15kg 짐 정리','plan',HOTEL);
+// ---- 12/12
+day(4,'12/12 (토)','신주쿠 쇼핑 · 귀국');
+S('09:30','체크아웃 · 짐 보관','10:00까지. 프런트 보관(현장 확인). 여권·면세 영수증은 몸에','ok',HOTEL);
+G('walk','호텔 → 이세탄','도보 또는 지하철','',['호텔','이세탄'],HOTEL,'Isetan Shinjuku');
+S('10:00','이세탄 · 루미네 · 뉴우먼','면세: 1점포 당일 5,000엔 이상(세전). 세금 포함 결제 후 출국 시 환급','plan','Isetan Shinjuku');
+S('12:30','점심','돈카츠·스시. 토요일이라 줄 주의','plan','Isetan Shinjuku');
+S('13:30','데파치카 기념품','액체·젤은 위탁 짐. 면세 식품은 일본에서 개봉 금지','plan','Isetan Shinjuku');
+G('taxi','이세탄 → 호텔','약 10분','',['이세탄','호텔'],'Isetan Shinjuku',HOTEL);
+S('14:30','호텔 짐 찾기 · 재포장','액체 기념품은 위탁 가방, 면세품 미개봉','plan',HOTEL);
+G('taxi','호텔 → 신주쿠역','택시 약 10분','',['호텔','신주쿠역'],HOTEL,'Shinjuku Station');
+G('train','신주쿠 → 나리타','약 80분 + 무료버스 5분','N’EX 약 3,330엔',['신주쿠','제2빌딩','T3'],'Shinjuku Station','Narita Airport Terminal 3','15:08 출발, 다음은 15:38');
+S('17:00','세관 확인 · 체크인 · 보안','면세 세관 확인(2층 키오스크), 이스타항공 체크인 17:30, 보안·출국 18:00. 위탁 15kg·기내 10kg','plan','Narita Airport Terminal 3');
+G('plane','나리타 → 인천','2시간 40분','',['나리타','인천']);
+S('20:00','이스타항공 ZE608 출발','나리타 20:00 출발, 인천 22:40 도착','ok','Narita Airport Terminal 3');
+
+// ---- build
+const rail=document.getElementById('rail'),chips=document.getElementById('chips'),prog=document.getElementById('prog');
+const q=encodeURIComponent;
+const gm=(o,d,m)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+q(o):'')+'&destination='+q(d)+'&travelmode='+m;
+const els=[];let curDay=0;const dayFirst={};
+let lastT='09:00',dd=1;
+D.forEach((x,i)=>{
+ if(x.k==='day')dd=x.n;if(x.k==='stop')lastT=x.t;if(x.k==='seg')x.at=new Date('2026-12-'+String(8+dd).padStart(2,'0')+'T'+lastT+':00+09:00');
+ const e=document.createElement('div');e.className='it';
+ if(x.k==='day'){curDay=x.n;dayFirst[x.n]=i;e.innerHTML='<div class="day"><b>Day '+x.n+'</b><span>'+x.date+'</span><i>'+x.theme+'</i></div>';}
+ else if(x.k==='stop'){e.innerHTML='<div class="stop '+x.st+'"><span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a></div>';}
+ else{
+  e.classList.add('seg');
+  const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
+  const n=x.steps.length;
+  const stn=x.steps.map((s,j)=>'<div class="stn" style="left:'+(n>1?j/(n-1)*100:0)+'%" data-pos="'+(n>1?j/(n-1):0)+'"><span>'+s+'</span></div>').join('');
+  const btn=x.from?'<div class="btns"><a class="btn" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵 길찾기</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>':'';
+  e.innerHTML='<div class="sc m-'+x.m+'"><div class="hd"><b>'+MODE[x.m]+' · '+x.dur+'</b><em>'+(x.fare||'')+'</em></div><div class="track"><div class="rail"></div>'+stn+'<div class="veh">'+(x.m==='plane'?planeSvg(x.steps[0]==='인천'?'#2f8a6c':'#f0677c'):(x.m==='local'?LOCAL:ICON[x.m]))+'</div></div>'+btn+(x.tip?'<p class="tip">'+x.tip+'</p>':'')+'</div>';
+ }
+ e.dataset.day=curDay;rail.appendChild(e);els.push({e,x,i});
+});
+for(let n=1;n<=4;n++){const b=document.createElement('button');b.className='chip';b.textContent='Day '+n+' · '+['12/9','12/10','12/11','12/12'][n-1];b.dataset.n=n;b.onclick=()=>goto(dayFirst[n]);chips.appendChild(b);}
+function goto(i,smooth=true){const it=els[i].e;rail.scrollTo({left:it.offsetLeft+it.offsetWidth/2-rail.clientWidth/2,behavior:smooth?'smooth':'auto'});}
+let W=0,pad=0;
+function layout(){W=rail.clientWidth;const first=els[0].e,last=els[els.length-1].e;rail.style.paddingLeft=Math.max(0,(W-first.offsetWidth)/2)+'px';rail.style.paddingRight=Math.max(0,(W-last.offsetWidth)/2)+'px';els.forEach(o=>{const t=o.e.querySelector('.track');o.tw=t?t.clientWidth:0;});if(typeof spacer==='function')spacer();}
+let tick=false,lastDay=0;
+function update(){
+ tick=false;const sl=rail.scrollLeft,c=sl+W/2;let best=0,bd=1e9;
+ els.forEach((o,i)=>{
+  const e=o.e,cx=e.offsetLeft+e.offsetWidth/2,d=Math.abs(cx-c),t=Math.min(d/(W*.55),1);
+  if(d<bd){bd=d;best=i;}
+  if(o.x.k==='seg'){
+   e.style.transform='scale('+(1-t*.1)+')';e.style.opacity=1-t*.35;
+   const left=e.offsetLeft,p=Math.max(0,Math.min(1,(c-left)/e.offsetWidth));
+   const v=e.querySelector('.veh'),tw=o.tw,m=o.x.m;
+   let x=p*(tw-v.offsetWidth),y=0,r=0;
+   if(m==='plane'){y=-Math.sin(Math.PI*p)*26;r=-Math.cos(Math.PI*p)*12;}
+   v.style.transform='translate('+x+'px,'+y+'px) rotate('+r+'deg)';
+   const rl=e.querySelector('.rail');rl.style.backgroundPositionX=(-sl*.6)+'px';
+   e.querySelectorAll('.stn').forEach(s=>s.classList.toggle('p',p>=+s.dataset.pos-0.001&&p>0));
+   e.classList.toggle('on',t<.9);
+  }else{
+   e.style.transform='scale('+(1.14-t*.46)+')';e.style.opacity=(1-t*.55);
+   e.style.setProperty('--f',Math.max(0,1-t*1.6));
+  }
+ });
+ if(best!==cur){cur=best;clearTimeout(mapTimer);mapTimer=setTimeout(()=>focusMap(cur),450);}
+ const dn=+els[best].e.dataset.day;if(dn!==lastDay){lastDay=dn;chips.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===dn));const act=chips.querySelector('.on');if(act)act.scrollIntoView({inline:'center',block:'nearest'});}
+ prog.style.width=(rail.scrollWidth>W?sl/(rail.scrollWidth-W)*100:0)+'%';
+}
+const sp=document.getElementById('sp');
+function spacer(){sp.style.height=(rail.scrollWidth-W+innerHeight)+'px';}
+rail.addEventListener('scroll',()=>{if(Math.abs(scrollY-rail.scrollLeft)>1)scrollTo(0,rail.scrollLeft);if(!tick){tick=true;requestAnimationFrame(update);}},{passive:true});
+addEventListener('scroll',()=>{if(Math.abs(rail.scrollLeft-scrollY)>1)rail.scrollLeft=scrollY;},{passive:true});
+addEventListener('keydown',ev=>{if(ev.key==='ArrowRight')rail.scrollBy({left:W*.5,behavior:'smooth'});if(ev.key==='ArrowLeft')rail.scrollBy({left:-W*.5,behavior:'smooth'});});
+addEventListener('resize',()=>{layout();update();});spacer();
+// "지금" 버튼: 여행 기간(일본 시각)일 때만
+(function(){
+ const j=new Date(Date.now()+9*3600e3),mo=j.getUTCMonth()+1,d=j.getUTCDate();
+ if(j.getUTCFullYear()===2026&&mo===12&&d>=9&&d<=12){
+  const hm=j.getUTCHours()*60+j.getUTCMinutes();let pick=dayFirst[d-8];
+  els.forEach((o,i)=>{if(+o.e.dataset.day===d-8&&o.x.k==='stop'){const[h,m]=o.x.t.split(':').map(Number);if(h*60+m<=hm)pick=i;}});
+  const b=document.createElement('button');b.className='chip now';b.textContent='⏱ 지금';b.onclick=()=>goto(pick);chips.prepend(b);
+ }
+})();
+
+// ---- Google Maps
+const KEY=window.GMAPS_KEY||'';let gmap,Route,gready=false,polys=[],mks=[],meMk=null,meC=null,myPos=null,cur=0,mapTimer,watchId=null;const rc={};
+const mt=document.getElementById('mt'),mmsg=document.getElementById('mmsg');
+const msg=t=>{mmsg.textContent=t||''};const tag=t=>{mt.textContent=t};
+window.gm_authFailure=()=>msg('구글 지도 키 오류: 키 제한(허용 주소)·사용 설정 API를 확인하세요. 경로 버튼은 구글맵에서 열립니다.');
+function loadMaps(){
+ if(!KEY){msg('구글 지도 키가 없어 지도를 표시하지 못합니다. 경로 버튼은 구글맵에서 열립니다.');return;}
+ const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&v=weekly&language=ko&loading=async';
+ s.onload=async()=>{try{const {Map}=await google.maps.importLibrary('maps');({Route}=await google.maps.importLibrary('routes'));
+  gmap=new Map(document.getElementById('gm'),{center:{lat:35.69,lng:139.70},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy'});gready=true;msg('');focusMap(cur);}catch(e){msg('지도 로딩 실패: '+(e.message||e));}};
+ s.onerror=()=>msg('구글 지도 스크립트를 불러오지 못했습니다(네트워크 확인).');document.head.appendChild(s);}
+function pickSeg(i){const o=els[i].x;if(o.k==='seg')return o.from?i:-1;const n=els[i+1];return n&&n.x.k==='seg'&&n.x.from?i+1:-1;}
+function focusMap(i){if(!gready)return;const k=pickSeg(i);if(k<0){const o=els[i].x;if(o.k==='seg'&&o.m==='plane')tag('✈️ 항공 구간은 지도 경로가 없습니다');return;}drawSeg(k,null);}
+const tmode=m=>m==='walk'?'WALK':m==='taxi'?'DRIVE':'TRANSIT';
+async function drawSeg(k,from){
+ const x=els[k].x;if(!gready)return;const key=from?'me'+k:k;tag('경로 불러오는 중…');
+ let r=rc[key];
+ if(!r){try{const req={origin:from||x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters','legs']};
+   if(req.travelMode==='TRANSIT')req.departureTime=(!from&&x.at>new Date())?x.at:new Date();
+   const res=await Route.computeRoutes(req);r=rc[key]=res.routes&&res.routes[0];}
+  catch(e){tag('경로 계산 실패: '+(e.message||e)+' · 구글맵 버튼을 이용하세요');return;}}
+ if(!r){tag('경로를 찾지 못했습니다 · 구글맵 버튼을 이용하세요');return;}
+ if(cur!==k&&!from&&pickSeg(cur)!==k)return;
+ polys.forEach(p=>p.setMap(null));mks.forEach(m=>m.setMap(null));polys=[];mks=[];
+ try{polys=r.createPolylines();polys.forEach(p=>p.setMap(gmap));}catch(e){}
+ const b=new google.maps.LatLngBounds();(r.path||[]).forEach(p=>b.extend({lat:p.lat,lng:p.lng}));
+ if(r.path&&r.path.length){const a=r.path[0],z=r.path[r.path.length-1];
+  mks.push(new google.maps.Marker({map:gmap,position:{lat:a.lat,lng:a.lng},label:'출'}),new google.maps.Marker({map:gmap,position:{lat:z.lat,lng:z.lng},label:'도'}));}
+ if(myPos)b.extend(myPos);if(!b.isEmpty())gmap.fitBounds(b,36);
+ const mins=r.durationMillis?Math.round(r.durationMillis/60000):null;
+ tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+(r.distanceMeters/1000).toFixed(1)+'km':''));
+}
+function setMe(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(!gready)return;
+ if(!meMk){meMk=new google.maps.Marker({map:gmap,position:myPos,zIndex:999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285f4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
+  meC=new google.maps.Circle({map:gmap,center:myPos,radius:p.coords.accuracy||30,fillColor:'#4285f4',fillOpacity:.15,strokeOpacity:0});}
+ else{meMk.setPosition(myPos);meC.setCenter(myPos);meC.setRadius(p.coords.accuracy||30);}}
+function locate(cb){
+ if(!navigator.geolocation){tag('이 기기에서는 위치를 사용할 수 없습니다');return;}
+ navigator.geolocation.getCurrentPosition(p=>{setMe(p);if(watchId===null)watchId=navigator.geolocation.watchPosition(setMe,()=>{},{enableHighAccuracy:true,maximumAge:5000});cb&&cb();},
+  e=>tag('위치 권한이 필요합니다 (브라우저 주소창 옆 자물쇠에서 허용)'),{enableHighAccuracy:true,timeout:15000});}
+document.getElementById('me').onclick=()=>locate(()=>{if(gready&&myPos){gmap.panTo(myPos);gmap.setZoom(15);tag('📍 현재 위치');}});
+rail.addEventListener('click',ev=>{const b=ev.target.closest('.here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
+loadMaps();
+layout();update();
+document.fonts&&document.fonts.ready.then(()=>{layout();update();});
+</script>
+</body>
+</html>
