@@ -253,6 +253,15 @@ function loadMaps(){
  s.onerror=()=>msg('구글 지도 스크립트를 불러오지 못했습니다(네트워크 확인).');document.head.appendChild(s);}
 function pickSeg(i){const o=els[i].x;if(o.k==='seg')return o.from?i:-1;const n=els[i+1];return n&&n.x.k==='seg'&&n.x.from?i+1:-1;}
 const tmode=m=>m==='walk'?'WALKING':'DRIVING';const isTr=m=>m!=='walk'&&m!=='taxi';
+// ---- API 과다 호출 방지: 기기별 일일 상한, 연속 실패 중단, 이동/시간 기준 스로틀
+const QCAP=250;let qFail=0;const qKey='tl_q_'+new Date().toISOString().slice(0,10);
+const qUsed=()=>{try{return +localStorage.getItem(qKey)||0}catch(e){return 0}};
+async function callRoute(req){
+ if(qFail>=3)throw new Error('연속 실패로 경로 요청을 중단했습니다(새로고침 시 재시도)');
+ const n=qUsed();if(n>=QCAP)throw new Error('오늘 경로 요청 상한('+QCAP+'회)에 도달했습니다 · 구글맵 버튼을 이용하세요');
+ try{localStorage.setItem(qKey,String(n+1));}catch(e){}
+ try{const r=await Route.computeRoutes(req);qFail=0;return r;}catch(e){qFail++;throw e;}}
+let liveAt=0,livePos=null;
 // ---- 좌표·도보시간 캐시 (한 번 계산 후 localStorage)
 const PLC={'Incheon International Airport':{lat:37.4602,lng:126.4407},'Narita Airport Terminal 3':{lat:35.7646,lng:140.3866}};
 let GEO={places:Object.assign({},PLC),walk:{}};
@@ -267,7 +276,7 @@ function walkLabel(k){const x=els[k].x,w=GEO.walk[pk(x)];if(!w)return;const h=el
 async function resolveAll(){
  for(const k of segIdx()){const x=els[k].x;if(x.m==='plane')continue;
   const need=!GEO.places[x.from]||!GEO.places[x.to]||(x.m==='walk'&&!GEO.walk[pk(x)]);
-  if(need){try{const res=await Route.computeRoutes({origin:x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters']});const r=res.routes&&res.routes[0];
+  if(need&&qFail<3&&qUsed()<QCAP-40){try{const res=await callRoute({origin:x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters']});const r=res.routes&&res.routes[0];
     if(r&&r.path&&r.path.length){const P=r.path;if(!GEO.places[x.from])GEO.places[x.from]=ll(P[0]);if(!GEO.places[x.to])GEO.places[x.to]=ll(P[P.length-1]);if(x.m==='walk')GEO.walk[pk(x)]={m:Math.max(1,Math.round(r.durationMillis/60000)),d:r.distanceMeters};}}catch(e){}}
   if(x.m==='walk')walkLabel(k);}
  saveGeo();onPos(true);
@@ -287,7 +296,7 @@ async function drawSeg(k,from){
  const live=!!from;tag('경로 불러오는 중…');
  let r=live?null:rc[k];
  if(!r){try{const req={origin:from||x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters','legs']};
-   const res=await Route.computeRoutes(req);r=res.routes&&res.routes[0];if(!live)rc[k]=r;}
+   const res=await callRoute(req);r=res.routes&&res.routes[0];if(!live)rc[k]=r;}
   catch(e){tag('경로 계산 실패: '+(e.message||e)+' · 구글맵 버튼을 이용하세요');return;}}
  if(!r){tag('경로를 찾지 못했습니다 · 구글맵 버튼을 이용하세요');return;}
  if(!live&&cur!==k&&pickSeg(cur)!==k)return;
@@ -329,11 +338,11 @@ async function nav(){
  if(x.m!=='plane'){navgo.hidden=false;navgo.href=gm(myPos.lat+','+myPos.lng,x.to,tm);navgo.textContent='🧭 구글맵으로 길안내 시작';}
  else navgo.hidden=true;
  if(pickSeg(cur)!==k)return;
- if(x.m==='walk'||x.m==='taxi')await drawSeg(k,myPos);
+ if(x.m==='walk'||x.m==='taxi'){const n=Date.now();if(document.hidden)return;if(livePos&&hav(livePos,myPos)<40&&n-liveAt<90000)return;livePos=myPos;liveAt=n;await drawSeg(k,myPos);}
  else if(x.m==='plane')drawSeg(k,null);
  else{const b=GEO.places[x.to];if(b)tag('📍 '+x.title.replace(/^.*?→\s*/,'')+'까지 직선 '+fmtD(hav(myPos,b))+' · 아래 버튼으로 대중교통 길안내');}
 }
-function onPos(force){if(!myPos||!gready)return;const n=Date.now();if(!force&&n-lastNav<12000)return;lastNav=n;nav();}
+function onPos(force){if(!myPos||!gready)return;const n=Date.now();if(!force&&(document.hidden||n-lastNav<15000))return;lastNav=n;nav();}
 function locate(cb,silent){
  if(!navigator.geolocation){if(!silent)tag('이 기기에서는 위치를 사용할 수 없습니다');return;}
  navigator.geolocation.getCurrentPosition(p=>{setMe(p);if(watchId===null)watchId=navigator.geolocation.watchPosition(q=>{setMe(q);onPos();},()=>{},{enableHighAccuracy:true,maximumAge:5000});onPos(true);cb&&cb();},
