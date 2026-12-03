@@ -77,6 +77,7 @@ h1{margin:0;font:700 19px var(--fd)}
 #mi{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2}
 #mt{pointer-events:auto;background:var(--surface);border-radius:14px;padding:6px 10px;font-size:12px;box-shadow:var(--shadow);max-width:72%;line-height:1.4}
 #me{pointer-events:auto;border:0;background:var(--accent);color:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
+#navgo{position:absolute;left:8px;bottom:8px;z-index:2;background:#1a73e8;color:#fff;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}#navgo[hidden]{display:none}
 footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
 .bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
 .hint{font-size:11.5px;color:var(--muted);text-align:center}
@@ -89,7 +90,7 @@ footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
   <div class="chips" id="chips"></div>
 </header>
 <div id="rail" aria-label="여행 타임라인, 좌우로 스크롤"></div>
-<div id="map"><div id="gm"></div><div id="mmsg">지도를 준비하는 중…</div><div id="mi"><span id="mt">경로를 보려면 카드를 넘겨보세요</span><button id="me" type="button">📍 내 위치</button></div></div>
+<div id="map"><div id="gm"></div><div id="mmsg">지도를 준비하는 중…</div><div id="mi"><span id="mt">경로를 보려면 카드를 넘겨보세요</span><button id="me" type="button">📍 내 위치</button></div><a id="navgo" hidden></a></div>
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">↓ 아래로 스크롤하거나 좌우로 밀어서 이동 · 보고 있는 구간의 경로가 아래 지도에 표시됩니다</div>
@@ -116,8 +117,9 @@ const G=(m,title,dur,fare,steps,from,to,tip)=>D.push({k:'seg',m,title,dur,fare,s
 // ---- 12/9
 day(1,'12/9 (수)','신주쿠 & 긴자');
 S('07:30','인천 출발 · 진에어 LJ211','공항 05:00~05:30 도착. 나리타 09:55 도착','ok','Incheon International Airport');
-G('plane','인천 → 나리타','2시간 25분','',['인천','나리타 T3']);
+G('plane','인천 → 나리타','2시간 25분','',['인천','나리타 T3'],'Incheon International Airport','Narita Airport Terminal 3');
 S('09:55','나리타 도착 · 입국','입국·짐 약 1시간. 입국 도장(면세용). 11:00경 Suica 구입','ok','Narita Airport Terminal 3');
+G('walk','T3 → 나리타공항역 (N’EX 승강장)','도보','',['T3','공항역'],'Narita Airport Terminal 3','Narita Airport Terminal 2·3 Station','T3에서 역까지 연결 통로(약 500m). 확정 정리의 무료버스 5분 이동도 가능');
 G('train','나리타 → 신주쿠','80~90분','N’EX 약 3,330엔',['나리타 T3','제2빌딩','신주쿠'],'Narita Airport Terminal 3','Shinjuku Station','리무진버스(90~120분)도 가능. T3→제2빌딩은 무료버스 5분');
 S('13:00','호텔 짐 보관','프런트 보관 (현장 확인). APA 히가시신주쿠 가부키초 타워','plan',HOTEL);
 G('walk','호텔 → 가부키초 타워','약 10분','',['호텔','가부키초 타워'],HOTEL,'Tokyu Kabukicho Tower');
@@ -169,7 +171,7 @@ S('14:30','호텔 짐 찾기 · 재포장','액체 기념품은 위탁 가방, �
 G('taxi','호텔 → 신주쿠역','택시 약 10분','',['호텔','신주쿠역'],HOTEL,'Shinjuku Station');
 G('train','신주쿠 → 나리타','약 80분 + 무료버스 5분','N’EX 약 3,330엔',['신주쿠','제2빌딩','T3'],'Shinjuku Station','Narita Airport Terminal 3','15:08 출발, 다음은 15:38');
 S('17:00','세관 확인 · 체크인 · 보안','면세 세관 확인(2층 키오스크), 이스타항공 체크인 17:30, 보안·출국 18:00. 위탁 15kg·기내 10kg','plan','Narita Airport Terminal 3');
-G('plane','나리타 → 인천','2시간 40분','',['나리타','인천']);
+G('plane','나리타 → 인천','2시간 40분','',['나리타','인천'],'Narita Airport Terminal 3','Incheon International Airport');
 S('20:00','이스타항공 ZE608 출발','나리타 20:00 출발, 인천 22:40 도착','ok','Narita Airport Terminal 3');
 
 // ---- build
@@ -188,7 +190,7 @@ D.forEach((x,i)=>{
   const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
   const n=x.steps.length;
   const stn=x.steps.map((s,j)=>'<div class="stn" style="left:'+(n>1?j/(n-1)*100:0)+'%" data-pos="'+(n>1?j/(n-1):0)+'"><span>'+s+'</span></div>').join('');
-  const btn=x.from?'<div class="btns"><a class="btn" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵 길찾기</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>':'';
+  const btn=x.from&&x.m!=='plane'?'<div class="btns"><a class="btn" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵 길찾기</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>':'';
   e.innerHTML='<div class="sc m-'+x.m+'"><div class="hd"><b>'+MODE[x.m]+' · '+x.dur+'</b><em>'+(x.fare||'')+'</em></div><div class="track"><div class="rail"></div>'+stn+'<div class="veh">'+(x.m==='plane'?planeSvg(x.steps[0]==='인천'?'#2f8a6c':'#f0677c'):(x.m==='local'?LOCAL:ICON[x.m]))+'</div></div>'+btn+(x.tip?'<p class="tip">'+x.tip+'</p>':'')+'</div>';
  }
  e.dataset.day=curDay;rail.appendChild(e);els.push({e,x,i});
@@ -247,38 +249,95 @@ function loadMaps(){
  if(!KEY){msg('구글 지도 키가 없어 지도를 표시하지 못합니다. 경로 버튼은 구글맵에서 열립니다.');return;}
  const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&v=weekly&language=ko&loading=async&callback=__gmReady';
  window.__gmReady=async()=>{try{const {Map}=await google.maps.importLibrary('maps');({Route}=await google.maps.importLibrary('routes'));
-  gmap=new Map(document.getElementById('gm'),{center:{lat:35.69,lng:139.70},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy'});gready=true;msg('');focusMap(cur);}catch(e){msg('지도 로딩 실패: '+(e.message||e));}};
+  gmap=new Map(document.getElementById('gm'),{center:{lat:35.69,lng:139.70},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy'});gready=true;msg('');focusMap(cur);resolveAll();locate(null,true);}catch(e){msg('지도 로딩 실패: '+(e.message||e));}};
  s.onerror=()=>msg('구글 지도 스크립트를 불러오지 못했습니다(네트워크 확인).');document.head.appendChild(s);}
 function pickSeg(i){const o=els[i].x;if(o.k==='seg')return o.from?i:-1;const n=els[i+1];return n&&n.x.k==='seg'&&n.x.from?i+1:-1;}
-function focusMap(i){if(!gready)return;const k=pickSeg(i);if(k<0){const o=els[i].x;if(o.k==='seg'&&o.m==='plane')tag('✈️ 항공 구간은 지도 경로가 없습니다');return;}drawSeg(k,null);}
 const tmode=m=>m==='walk'?'WALKING':'DRIVING';const isTr=m=>m!=='walk'&&m!=='taxi';
+// ---- 좌표·도보시간 캐시 (한 번 계산 후 localStorage)
+const PLC={'Incheon International Airport':{lat:37.4602,lng:126.4407},'Narita Airport Terminal 3':{lat:35.7646,lng:140.3866}};
+let GEO={places:Object.assign({},PLC),walk:{}};
+try{const s=JSON.parse(localStorage.getItem('tl_geo2')||'null');if(s){Object.assign(GEO.places,s.places||{});GEO.walk=s.walk||{};}}catch(e){}
+const saveGeo=()=>{try{localStorage.setItem('tl_geo2',JSON.stringify(GEO))}catch(e){}};
+const ll=p=>({lat:typeof p.lat==='function'?p.lat():p.lat,lng:typeof p.lng==='function'?p.lng():p.lng});
+const hav=(a,b)=>{const t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t,s=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 12742e3*Math.asin(Math.sqrt(s));};
+const segIdx=()=>els.map((o,i)=>i).filter(i=>els[i].x.k==='seg'&&els[i].x.from);
+const pk=x=>x.from+'|'+x.to;
+const fmtD=d=>d>=1000?(d/1000).toFixed(1)+'km':Math.round(d)+'m';
+function walkLabel(k){const x=els[k].x,w=GEO.walk[pk(x)];if(!w)return;const h=els[k].e.querySelector('.hd b');if(h)h.textContent='🚶 도보 · 약 '+w.m+'분 · '+fmtD(w.d)+' (구글 지도)';}
+async function resolveAll(){
+ for(const k of segIdx()){const x=els[k].x;if(x.m==='plane')continue;
+  const need=!GEO.places[x.from]||!GEO.places[x.to]||(x.m==='walk'&&!GEO.walk[pk(x)]);
+  if(need){try{const res=await Route.computeRoutes({origin:x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters']});const r=res.routes&&res.routes[0];
+    if(r&&r.path&&r.path.length){const P=r.path;if(!GEO.places[x.from])GEO.places[x.from]=ll(P[0]);if(!GEO.places[x.to])GEO.places[x.to]=ll(P[P.length-1]);if(x.m==='walk')GEO.walk[pk(x)]={m:Math.max(1,Math.round(r.durationMillis/60000)),d:r.distanceMeters};}}catch(e){}}
+  if(x.m==='walk')walkLabel(k);}
+ saveGeo();onPos(true);
+}
+function focusMap(i){if(!gready)return;const k=pickSeg(i);if(k<0)return;const x=els[k].x;
+ if(navK===k&&myPos&&(x.m==='walk'||x.m==='taxi'))drawSeg(k,myPos);else drawSeg(k,null);}
+function clearMap(){polys.forEach(p=>p.setMap(null));mks.forEach(m=>m.setMap(null));polys=[];mks=[];}
+const dash=c=>({icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:3,strokeColor:c},offset:'0',repeat:'14px'});
+function drawPlane(k){const x=els[k].x,a=GEO.places[x.from],b=GEO.places[x.to];if(!a||!b)return;clearMap();
+ polys=[new google.maps.Polyline({map:gmap,path:[a,b],geodesic:true,strokeOpacity:0,icons:[dash('#4a78c2')]})];
+ mks=[new google.maps.Marker({map:gmap,position:a,label:'출'}),new google.maps.Marker({map:gmap,position:b,label:'도'})];
+ const bd=new google.maps.LatLngBounds();bd.extend(a);bd.extend(b);if(myPos)bd.extend(myPos);gmap.fitBounds(bd,36);
+ tag('✈️ '+x.title+' · '+x.dur+' · 점선=대략적 항로');}
 async function drawSeg(k,from){
- const x=els[k].x;if(!gready)return;const key=from?'me'+k:k;tag('경로 불러오는 중…');
- let r=rc[key];
+ const x=els[k].x;if(!gready)return;
+ if(x.m==='plane'){drawPlane(k);return;}
+ const live=!!from;tag('경로 불러오는 중…');
+ let r=live?null:rc[k];
  if(!r){try{const req={origin:from||x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters','legs']};
-   const res=await Route.computeRoutes(req);r=rc[key]=res.routes&&res.routes[0];}
+   const res=await Route.computeRoutes(req);r=res.routes&&res.routes[0];if(!live)rc[k]=r;}
   catch(e){tag('경로 계산 실패: '+(e.message||e)+' · 구글맵 버튼을 이용하세요');return;}}
  if(!r){tag('경로를 찾지 못했습니다 · 구글맵 버튼을 이용하세요');return;}
- if(cur!==k&&!from&&pickSeg(cur)!==k)return;
- polys.forEach(p=>p.setMap(null));mks.forEach(m=>m.setMap(null));polys=[];mks=[];
- const T=isTr(x.m);const P=r.path||[];const pts=T&&P.length?[P[0],P[P.length-1]]:P;
- try{if(T&&pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts.map(p=>({lat:p.lat,lng:p.lng})),strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:3,strokeColor:'#4a78c2'},offset:'0',repeat:'14px'}]})];}else{polys=r.createPolylines();polys.forEach(p=>p.setMap(gmap));}}catch(e){}
- const b=new google.maps.LatLngBounds();pts.forEach(p=>b.extend({lat:p.lat,lng:p.lng}));
+ if(!live&&cur!==k&&pickSeg(cur)!==k)return;
+ if(live&&pickSeg(cur)!==k)return;
+ clearMap();
+ const T=isTr(x.m);const P=(r.path||[]).map(ll);const pts=T&&P.length?[P[0],P[P.length-1]]:P;
+ if(T&&pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts,strokeOpacity:0,icons:[dash('#4a78c2')]})];}
+ else if(pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts,strokeColor:'#fff',strokeOpacity:.95,strokeWeight:11,zIndex:1}),new google.maps.Polyline({map:gmap,path:pts,strokeColor:'#1a73e8',strokeOpacity:1,strokeWeight:6,zIndex:2})];}
+ const b=new google.maps.LatLngBounds();pts.forEach(p=>b.extend(p));
  if(pts.length){const a=pts[0],z=pts[pts.length-1];
-  mks.push(new google.maps.Marker({map:gmap,position:{lat:a.lat,lng:a.lng},label:'출'}),new google.maps.Marker({map:gmap,position:{lat:z.lat,lng:z.lng},label:'도'}));}
+  if(!live)mks.push(new google.maps.Marker({map:gmap,position:a,label:'출'}));mks.push(new google.maps.Marker({map:gmap,position:z,label:'도'}));}
  if(myPos)b.extend(myPos);if(!b.isEmpty())gmap.fitBounds(b,36);
- const mins=r.durationMillis?Math.round(r.durationMillis/60000):null;
- if(T)tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+' · '+x.dur+' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 카드의 구글맵 버튼)');
- else tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+(r.distanceMeters/1000).toFixed(1)+'km':''));
+ const mins=r.durationMillis?Math.max(1,Math.round(r.durationMillis/60000)):null;
+ const dest=x.title.replace(/^.*?→\s*/,'');
+ if(T)tag((live?'내 위치 → ':'')+dest+' · '+x.dur+' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 구글맵 버튼)');
+ else if(live&&mins){const eta=new Date(Date.now()+mins*60000);tag((x.m==='walk'?'🚶 남은 도보 ':'🚕 남은 시간 ')+mins+'분 · '+fmtD(r.distanceMeters||0)+' · '+dest+' 도착 예정 '+String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0'));}
+ else{if(x.m==='walk'&&mins){GEO.walk[pk(x)]={m:mins,d:r.distanceMeters||0};walkLabel(k);saveGeo();}tag(dest+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+fmtD(r.distanceMeters):''));}
 }
+// ---- 내 위치 + 근처 구간 자동 연결
+let navK=-1,lastNav=0;const navgo=document.getElementById('navgo');
 function setMe(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(!gready)return;
  if(!meMk){meMk=new google.maps.Marker({map:gmap,position:myPos,zIndex:999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285f4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
   meC=new google.maps.Circle({map:gmap,center:myPos,radius:p.coords.accuracy||30,fillColor:'#4285f4',fillOpacity:.15,strokeOpacity:0});}
  else{meMk.setPosition(myPos);meC.setCenter(myPos);meC.setRadius(p.coords.accuracy||30);}}
-function locate(cb){
- if(!navigator.geolocation){tag('이 기기에서는 위치를 사용할 수 없습니다');return;}
- navigator.geolocation.getCurrentPosition(p=>{setMe(p);if(watchId===null)watchId=navigator.geolocation.watchPosition(setMe,()=>{},{enableHighAccuracy:true,maximumAge:5000});cb&&cb();},
-  e=>tag('위치 권한이 필요합니다 (브라우저 주소창 옆 자물쇠에서 허용)'),{enableHighAccuracy:true,timeout:15000});}
+function nearSeg(){
+ if(!myPos)return -1;const now=Date.now();let best=-1,bs=1e18;
+ for(const k of segIdx()){const x=els[k].x,a=GEO.places[x.from],b=GEO.places[x.to];if(!a||!b)continue;
+  let d=Math.min(hav(myPos,a),hav(myPos,b));
+  const r=rc[k];if(r&&r.path){const st=Math.max(1,Math.floor(r.path.length/80));for(let i=0;i<r.path.length;i+=st)d=Math.min(d,hav(myPos,ll(r.path[i])));}
+  if(d>(x.m==='walk'?350:700))continue;
+  const sc=Math.abs(now-x.at.getTime())/6e4*1000+d;if(sc<bs){bs=sc;best=k;}}
+ return best;}
+async function nav(){
+ const k=nearSeg();
+ if(k<0){if(navK>=0){navK=-1;navgo.hidden=true;tag('근처에 해당하는 이동 구간이 없습니다');}return;}
+ const x=els[k].x;
+ if(k!==navK){navK=k;goto(k);}
+ const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
+ if(x.m!=='plane'){navgo.hidden=false;navgo.href=gm(myPos.lat+','+myPos.lng,x.to,tm);navgo.textContent='🧭 구글맵으로 길안내 시작';}
+ else navgo.hidden=true;
+ if(pickSeg(cur)!==k)return;
+ if(x.m==='walk'||x.m==='taxi')await drawSeg(k,myPos);
+ else if(x.m==='plane')drawSeg(k,null);
+ else{const b=GEO.places[x.to];if(b)tag('📍 '+x.title.replace(/^.*?→\s*/,'')+'까지 직선 '+fmtD(hav(myPos,b))+' · 아래 버튼으로 대중교통 길안내');}
+}
+function onPos(force){if(!myPos||!gready)return;const n=Date.now();if(!force&&n-lastNav<12000)return;lastNav=n;nav();}
+function locate(cb,silent){
+ if(!navigator.geolocation){if(!silent)tag('이 기기에서는 위치를 사용할 수 없습니다');return;}
+ navigator.geolocation.getCurrentPosition(p=>{setMe(p);if(watchId===null)watchId=navigator.geolocation.watchPosition(q=>{setMe(q);onPos();},()=>{},{enableHighAccuracy:true,maximumAge:5000});onPos(true);cb&&cb();},
+  e=>{if(!silent)tag('위치 권한이 필요합니다 (브라우저 주소창 옆 자물쇠에서 허용)');},{enableHighAccuracy:true,timeout:15000});}
 document.getElementById('me').onclick=()=>locate(()=>{if(gready&&myPos){gmap.panTo(myPos);gmap.setZoom(15);tag('📍 현재 위치');}});
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
 loadMaps();
