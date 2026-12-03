@@ -245,8 +245,8 @@ const msg=t=>{mmsg.textContent=t||''};const tag=t=>{mt.textContent=t};
 window.gm_authFailure=()=>msg('구글 지도 키 오류: 키 제한(허용 주소)·사용 설정 API를 확인하세요. 경로 버튼은 구글맵에서 열립니다.');
 function loadMaps(){
  if(!KEY){msg('구글 지도 키가 없어 지도를 표시하지 못합니다. 경로 버튼은 구글맵에서 열립니다.');return;}
- const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&v=weekly&language=ko&loading=async';
- s.onload=async()=>{try{const {Map}=await google.maps.importLibrary('maps');({Route}=await google.maps.importLibrary('routes'));
+ const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&v=weekly&language=ko&loading=async&callback=__gmReady';
+ window.__gmReady=async()=>{try{const {Map}=await google.maps.importLibrary('maps');({Route}=await google.maps.importLibrary('routes'));
   gmap=new Map(document.getElementById('gm'),{center:{lat:35.69,lng:139.70},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy'});gready=true;msg('');focusMap(cur);}catch(e){msg('지도 로딩 실패: '+(e.message||e));}};
  s.onerror=()=>msg('구글 지도 스크립트를 불러오지 못했습니다(네트워크 확인).');document.head.appendChild(s);}
 function pickSeg(i){const o=els[i].x;if(o.k==='seg')return o.from?i:-1;const n=els[i+1];return n&&n.x.k==='seg'&&n.x.from?i+1:-1;}
