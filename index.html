@@ -70,7 +70,7 @@ h1{margin:0;font:700 19px var(--fd)}
 .btn{border:0;font-family:inherit;cursor:pointer}
 .btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 .sc .tip{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.45}
-#map{flex:0 0 40%;position:relative;margin:0 10px 4px;border-radius:20px;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow)}
+#mapw{position:fixed;z-index:6;left:50%;bottom:120px;transform:translateX(-50%);width:min(92vw,540px)}#mapw.off{visibility:hidden;pointer-events:none}#map{height:260px;position:relative;border-radius:20px;overflow:hidden;background:var(--surface2);box-shadow:var(--shadow);border:2px solid #4a78c2}#mapw .neck{display:block;width:84px;height:30px;margin:-2px auto 0;transition:transform .45s cubic-bezier(.2,1.6,.4,1)}#mapw.pull .neck{animation:pull .6s cubic-bezier(.2,1.5,.4,1)}#mapw.pull #map{animation:pullTw .6s cubic-bezier(.2,1.5,.4,1)}
 #gm{position:absolute;inset:0}
 #mmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;color:var(--muted);z-index:1;background:var(--surface2)}
 #mmsg:empty{display:none}
@@ -95,7 +95,7 @@ footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
   <div class="chips" id="chips"></div>
 </header>
 <div id="rail" aria-label="여행 타임라인, 좌우로 스크롤"></div>
-<div id="map"><div id="gm"></div><div id="mmsg">지도를 준비하는 중…</div><div id="mi"><span id="mt">경로를 보려면 카드를 넘겨보세요</span><button id="me" type="button">📍 내 위치</button></div><a id="navgo" hidden></a></div>
+<div id="mapw" class="off"><div id="map"><div id="gm"></div><div id="mmsg">지도를 준비하는 중…</div><div id="mi"><span id="mt">경로를 보려면 카드를 넘겨보세요</span><button id="me" type="button">📍 내 위치</button></div><a id="navgo" hidden></a></div><svg class="neck" viewBox="0 0 80 36" preserveAspectRatio="none"><path d="M32 0H48C48 11 44 15 43 19C42 26 58 31 74 36H6C22 31 38 26 37 19C36 15 32 11 32 0Z" fill="#4a78c2"/></svg></div>
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">↓ 아래로 스크롤하거나 좌우로 밀어서 이동 · 보고 있는 구간의 경로가 아래 지도에 표시됩니다</div>
@@ -243,7 +243,7 @@ function update(){
    e.style.setProperty('--f',Math.max(0,1-t*1.6));
   }
  });
- tkPop(best);if(typeof tdPop==='function')tdPop(best);
+ tkPop(best);if(typeof tdPop==='function')tdPop(best);if(typeof mapPop==='function')mapPop(best);
  if(best!==cur){cur=best;clearTimeout(mapTimer);mapTimer=setTimeout(()=>focusMap(cur),450);}
  const dn=+els[best].e.dataset.day;if(dn!==lastDay){lastDay=dn;chips.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===dn));const act=chips.querySelector('.on');if(act)act.scrollIntoView({inline:'center',block:'nearest'});}
  prog.style.width=(rail.scrollWidth>W?sl/(rail.scrollWidth-W)*100:0)+'%';
@@ -305,14 +305,14 @@ async function resolveAll(){
   if(x.m==='walk')walkLabel(k);}
  saveGeo();onPos(true);
 }
-function focusMap(i){if(!gready)return;const k=pickSeg(i);if(k<0)return;const x=els[k].x;
+function focusMap(i){if(!gready||els[i].x.k!=='seg')return;const k=pickSeg(i);if(k<0)return;const x=els[k].x;
  if(navK===k&&myPos&&(x.m==='walk'||x.m==='taxi'))drawSeg(k,myPos);else drawSeg(k,null);}
 function clearMap(){polys.forEach(p=>p.setMap(null));mks.forEach(m=>m.setMap(null));polys=[];mks=[];}
 const dash=c=>({icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:3,strokeColor:c},offset:'0',repeat:'14px'});
 function drawPlane(k){const x=els[k].x,a=GEO.places[x.from],b=GEO.places[x.to];if(!a||!b)return;clearMap();
  polys=[new google.maps.Polyline({map:gmap,path:[a,b],geodesic:true,strokeOpacity:0,icons:[dash('#4a78c2')]})];
  mks=[new google.maps.Marker({map:gmap,position:a,label:'출'}),new google.maps.Marker({map:gmap,position:b,label:'도'})];
- const bd=new google.maps.LatLngBounds();bd.extend(a);bd.extend(b);if(myPos)bd.extend(myPos);gmap.fitBounds(bd,36);
+ const bd=new google.maps.LatLngBounds();bd.extend(a);bd.extend(b);if(myPos)bd.extend(myPos);(lastB=bd,gmap.fitBounds(bd,36));
  tag('✈️ '+x.title+' · '+x.dur+' · 점선=대략적 항로');}
 async function drawSeg(k,from){
  const x=els[k].x;if(!gready)return;
@@ -332,7 +332,7 @@ async function drawSeg(k,from){
  const b=new google.maps.LatLngBounds();pts.forEach(p=>b.extend(p));
  if(pts.length){const a=pts[0],z=pts[pts.length-1];
   if(!live)mks.push(new google.maps.Marker({map:gmap,position:a,label:'출'}));mks.push(new google.maps.Marker({map:gmap,position:z,label:'도'}));}
- if(myPos)b.extend(myPos);if(!b.isEmpty())gmap.fitBounds(b,36);
+ if(myPos)b.extend(myPos);if(!b.isEmpty())(lastB=b,gmap.fitBounds(b,36));
  const mins=r.durationMillis?Math.max(1,Math.round(r.durationMillis/60000)):null;
  const dest=x.title.replace(/^.*?→\s*/,'');
  if(T)tag((live?'내 위치 → ':'')+dest+' · '+x.dur+' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 구글맵 버튼)');
@@ -340,7 +340,7 @@ async function drawSeg(k,from){
  else{if(x.m==='walk'&&mins){GEO.walk[pk(x)]={m:mins,d:r.distanceMeters||0};walkLabel(k);saveGeo();}tag(dest+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+fmtD(r.distanceMeters):''));}
 }
 // ---- 내 위치 + 근처 구간 자동 연결
-let navK=-1,lastNav=0;const navgo=document.getElementById('navgo');
+let navK=-1,lastNav=0,lastB=null,mapH=260;const navgo=document.getElementById('navgo');
 function setMe(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(!gready)return;
  if(!meMk){meMk=new google.maps.Marker({map:gmap,position:myPos,zIndex:999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285f4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
   meC=new google.maps.Circle({map:gmap,center:myPos,radius:p.coords.accuracy||30,fillColor:'#4285f4',fillOpacity:.15,strokeOpacity:0});}
@@ -445,6 +445,19 @@ function tdRender(list,title){
 }
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.td');if(b){const i=+b.dataset.i;tdRender([i],'☑ '+els[i].x.title);}});
 
+
+// 지도: 이동 카드가 중앙에 오면 카드 위로 떠오르는 팝업
+const mapw=document.getElementById('mapw'),mapEl=document.getElementById('map');let mapShown=null;
+function mapPop(i){const o=els[i];
+ if(!o||o.x.k!=='seg'||!o.x.from){mapw.classList.add('off');mapShown=null;return;}
+ const r=o.e.querySelector('.sc').getBoundingClientRect(),hb=document.querySelector('header').getBoundingClientRect().bottom;
+ const h=Math.max(150,Math.min(r.top-33-hb-6,340)),nl=r.left+r.width/2,v=nl-(mapw._l===undefined?nl:mapw._l);mapw._l=nl;
+ mapw.style.left=nl+'px';mapw.style.bottom=(innerHeight-r.top-3)+'px';mapw.style.opacity=o.e.style.opacity||1;
+ if(Math.abs(h-mapH)>12){mapH=h;mapEl.style.height=h+'px';if(gready){google.maps.event.trigger(gmap,'resize');if(lastB)gmap.fitBounds(lastB,36);}}
+ if(mapShown!==i){mapShown=i;mapw.classList.remove('pull');void mapw.offsetWidth;mapw.classList.add('pull');}
+ mapw.classList.remove('off');
+ const nk=mapw.querySelector('.neck'),k=Math.max(-28,Math.min(28,v*.5));nk.style.transform='skewX('+(-k)+'deg)';
+ clearTimeout(mapw._t);mapw._t=setTimeout(()=>{nk.style.transform='';},90);}
 // 카드에 다가오면 카드 아래로 뽑혀 나오는 할 일 패널
 const tdp=document.createElement('div');tdp.id='tdpop';tdp.hidden=true;document.body.appendChild(tdp);let tdpI=-1,tdFold=false;
 function tdpCount(){const n=document.getElementById('tdn');if(n&&tdpI>=0)n.textContent=tdCount(tdpI)+'/'+els[tdpI].x.todo.length;}
@@ -457,7 +470,7 @@ function tdPop(i){const o=els[i];if(!o||!o.x.todo){tdp.hidden=true;tdpI=-1;retur
  if(tdpI!==i)tdpRender(i);
  const r=o.e.querySelector('.stop').getBoundingClientRect(),nl=r.left+r.width/2,v=nl-(tdp._l===undefined?nl:tdp._l);tdp._l=nl;
  tdp.style.left=nl+'px';tdp.style.top=(r.bottom-3)+'px';tdp.style.opacity=o.e.style.opacity||1;tdp.hidden=false;
- const room=Math.max(70,Math.min(170,innerHeight-r.bottom-30-58));tdp.querySelector('.tdl').style.maxHeight=room+'px';
+ const room=Math.max(70,Math.min(280,innerHeight-r.bottom-30-58));tdp.querySelector('.tdl').style.maxHeight=room+'px';
  const nk=tdp.querySelector('.neck'),box=tdp.querySelector('.tdc'),k=Math.max(-28,Math.min(28,v*.5));
  nk.style.transform='skewX('+(-k)+'deg)';box.style.transform='translateX('+(k*.5)+'px)';
  clearTimeout(tdp._t);tdp._t=setTimeout(()=>{nk.style.transform='';box.style.transform='';},90);}
