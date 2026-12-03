@@ -251,24 +251,25 @@ function loadMaps(){
  s.onerror=()=>msg('구글 지도 스크립트를 불러오지 못했습니다(네트워크 확인).');document.head.appendChild(s);}
 function pickSeg(i){const o=els[i].x;if(o.k==='seg')return o.from?i:-1;const n=els[i+1];return n&&n.x.k==='seg'&&n.x.from?i+1:-1;}
 function focusMap(i){if(!gready)return;const k=pickSeg(i);if(k<0){const o=els[i].x;if(o.k==='seg'&&o.m==='plane')tag('✈️ 항공 구간은 지도 경로가 없습니다');return;}drawSeg(k,null);}
-const tmode=m=>m==='walk'?'WALK':m==='taxi'?'DRIVE':'TRANSIT';
+const tmode=m=>m==='walk'?'WALKING':'DRIVING';const isTr=m=>m!=='walk'&&m!=='taxi';
 async function drawSeg(k,from){
  const x=els[k].x;if(!gready)return;const key=from?'me'+k:k;tag('경로 불러오는 중…');
  let r=rc[key];
  if(!r){try{const req={origin:from||x.from,destination:x.to,travelMode:tmode(x.m),fields:['path','durationMillis','distanceMeters','legs']};
-   if(req.travelMode==='TRANSIT')req.departureTime=(!from&&x.at>new Date())?x.at:new Date();
    const res=await Route.computeRoutes(req);r=rc[key]=res.routes&&res.routes[0];}
   catch(e){tag('경로 계산 실패: '+(e.message||e)+' · 구글맵 버튼을 이용하세요');return;}}
  if(!r){tag('경로를 찾지 못했습니다 · 구글맵 버튼을 이용하세요');return;}
  if(cur!==k&&!from&&pickSeg(cur)!==k)return;
  polys.forEach(p=>p.setMap(null));mks.forEach(m=>m.setMap(null));polys=[];mks=[];
- try{polys=r.createPolylines();polys.forEach(p=>p.setMap(gmap));}catch(e){}
- const b=new google.maps.LatLngBounds();(r.path||[]).forEach(p=>b.extend({lat:p.lat,lng:p.lng}));
- if(r.path&&r.path.length){const a=r.path[0],z=r.path[r.path.length-1];
+ const T=isTr(x.m);const P=r.path||[];const pts=T&&P.length?[P[0],P[P.length-1]]:P;
+ try{if(T&&pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts.map(p=>({lat:p.lat,lng:p.lng})),strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,scale:3,strokeColor:'#4a78c2'},offset:'0',repeat:'14px'}]})];}else{polys=r.createPolylines();polys.forEach(p=>p.setMap(gmap));}}catch(e){}
+ const b=new google.maps.LatLngBounds();pts.forEach(p=>b.extend({lat:p.lat,lng:p.lng}));
+ if(pts.length){const a=pts[0],z=pts[pts.length-1];
   mks.push(new google.maps.Marker({map:gmap,position:{lat:a.lat,lng:a.lng},label:'출'}),new google.maps.Marker({map:gmap,position:{lat:z.lat,lng:z.lng},label:'도'}));}
  if(myPos)b.extend(myPos);if(!b.isEmpty())gmap.fitBounds(b,36);
  const mins=r.durationMillis?Math.round(r.durationMillis/60000):null;
- tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+(r.distanceMeters/1000).toFixed(1)+'km':''));
+ if(T)tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+' · '+x.dur+' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 카드의 구글맵 버튼)');
+ else tag((from?'내 위치 → ':'')+x.title.replace(/^.*?→\s*/,'')+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+(r.distanceMeters/1000).toFixed(1)+'km':''));
 }
 function setMe(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(!gready)return;
  if(!meMk){meMk=new google.maps.Marker({map:gmap,position:myPos,zIndex:999,icon:{path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:'#4285f4',fillOpacity:1,strokeColor:'#fff',strokeWeight:3}});
