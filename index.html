@@ -80,6 +80,7 @@ h1{margin:0;font:700 19px var(--fd)}
 #navgo{position:absolute;left:8px;bottom:8px;z-index:2;background:#1a73e8;color:#fff;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}#navgo[hidden]{display:none}
 .pin.tk{margin-left:8px;color:#d4577a}
 #dlg{position:fixed;inset:0;background:rgba(20,20,40,.45);display:grid;place-items:center;z-index:99}#dlg[hidden]{display:none}#dlg .box{background:var(--surface);border-radius:18px;padding:18px;width:min(86vw,340px);box-shadow:var(--shadow);font-size:13px}#dlg input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:6px 0}#dlg .row{display:flex;gap:8px;margin-top:10px}#dlg button{flex:1;padding:9px;border-radius:99px;border:0;background:var(--accent);color:#fff;font:inherit;cursor:pointer}#dlg #pcl{background:var(--line);color:var(--ink,#333)}#pr a{display:inline-block;margin:6px 8px 0 0;color:var(--sky-ink)}
+#tkpop{position:fixed;z-index:6;transform:translateX(-50%);cursor:pointer;text-align:center}#tkpop[hidden]{display:none}#tkpop .tw{width:170px;height:70px;overflow:hidden;border-radius:12px;background:#fff;box-shadow:var(--shadow);border:2px solid #d4577a}#tkpop .tw canvas{display:block}#tkpop::after{content:'';display:block;width:3px;height:16px;background:#d4577a;margin:0 auto;border-radius:2px}#tkpop small{position:absolute;top:2px;left:50%;transform:translateX(-50%);background:#d4577aee;color:#fff;font-size:10px;padding:1px 7px;border-radius:99px;white-space:nowrap}#fs{position:fixed;inset:0;background:#1d1e2b;z-index:100;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}#fs[hidden]{display:none}#fsb canvas{display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff}#fsx{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:101;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px}.fsm{color:#fff;text-align:center;padding:40px}
 footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
 .bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
 .hint{font-size:11.5px;color:var(--muted);text-align:center}
@@ -229,6 +230,7 @@ function update(){
    e.style.setProperty('--f',Math.max(0,1-t*1.6));
   }
  });
+ tkPop(best);
  if(best!==cur){cur=best;clearTimeout(mapTimer);mapTimer=setTimeout(()=>focusMap(cur),450);}
  const dn=+els[best].e.dataset.day;if(dn!==lastDay){lastDay=dn;chips.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',+b.dataset.n===dn));const act=chips.querySelector('.on');if(act)act.scrollIntoView({inline:'center',block:'nearest'});}
  prog.style.width=(rail.scrollWidth>W?sl/(rail.scrollWidth-W)*100:0)+'%';
@@ -360,29 +362,55 @@ document.getElementById('me').onclick=()=>locate(()=>{if(gready&&myPos){gmap.pan
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
 
 // ---- 암호화 티켓 PDF (AES-256-GCM, 키=PBKDF2 600k회). 비밀번호는 이 기기에만 저장
-let ENC=null;
+let ENC=null,KEYC=null,PW='';try{PW=localStorage.getItem('tl_pw')||''}catch(e){}
+const PDFB={},THUMB={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function decDoc(name,pw){
  if(!ENC)ENC=await fetch('tickets.enc.json').then(r=>r.json());
  const f=ENC.files[name];if(!f)throw new Error('문서 없음');
- const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
- return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},key,b64(f.ct)));
+ if(!KEYC||KEYC.pw!==pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  KEYC={pw,key:await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])};}
+ return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},KEYC.key,b64(f.ct)));
 }
+let pdfjsP=null;
+const loadPdfjs=()=>pdfjsP||(pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+ s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(pdfjsLib);};s.onerror=()=>{pdfjsP=null;rej(new Error('pdf.js'));};document.head.appendChild(s);}));
+async function makeThumb(name){const lib=await loadPdfjs();const doc=await lib.getDocument({data:PDFB[name].slice()}).promise;const pg=await doc.getPage(1);
+ const dpr=Math.min(devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:170*dpr/v0.width});
+ const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.style.width='170px';THUMB[name]=c;}
+async function unlockAll(pw){ // 저장된 비밀번호로 4개 문서 자동 복호화 + 썸네일
+ for(const n of ['lj211','ze608','hotel','park']){try{PDFB[n]=await decDoc(n,pw);}catch(e){PW='';try{localStorage.removeItem('tl_pw')}catch(_){}return false;}}
+ try{await Promise.all(Object.keys(PDFB).map(makeThumb));}catch(e){}
+ tkPop(cur);return true;}
+const tkOf=x=>x&&x.k==='stop'?TK.find(r=>r[0].test(x.title)):null;
+// 카드 위로 뻗어 나오는 티켓 팝업
+const pop=document.createElement('div');pop.id='tkpop';pop.hidden=true;document.body.appendChild(pop);
+pop.onclick=()=>{if(pop.dataset.doc)openFS(pop.dataset.doc);};
+function tkPop(i){const o=els[i],t=o&&tkOf(o.x),n=t&&t[3];
+ if(!n||!THUMB[n]){pop.hidden=true;return;}
+ if(pop.dataset.doc!==n||!pop.firstChild){pop.dataset.doc=n;pop.innerHTML='<div class="tw"></div><small>🎫 탭하면 전체화면</small>';pop.firstChild.appendChild(THUMB[n]);}
+ const r=o.e.querySelector('.stop').getBoundingClientRect();
+ pop.style.left=(r.left+r.width/2)+'px';pop.style.bottom=(innerHeight-r.top+16)+'px';pop.style.opacity=o.e.style.opacity||1;pop.hidden=false;}
+// 전체화면 뷰어 (모든 페이지를 캔버스로, 핀치줌 가능)
+const fs=document.createElement('div');fs.id='fs';fs.hidden=true;fs.innerHTML='<button id="fsx" type="button">✕</button><div id="fsb"></div>';document.body.appendChild(fs);
+document.getElementById('fsx').onclick=()=>{fs.hidden=true;document.getElementById('fsb').innerHTML='';};
+async function openFS(name){if(!PDFB[name])return;fs.hidden=false;const box=document.getElementById('fsb');box.innerHTML='<p class="fsm">불러오는 중…</p>';
+ try{const lib=await loadPdfjs();const doc=await lib.getDocument({data:PDFB[name].slice()}).promise;box.innerHTML='';const dpr=Math.min(devicePixelRatio||1,2.5);
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(innerWidth,900)*dpr/v0.width});
+   const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;}}
+ catch(e){box.innerHTML='<p class="fsm">표시 실패: '+(e.message||e)+'</p>';}}
+// 비밀번호 입력창 (저장된 값이 없을 때만)
 const dlg=document.createElement('div');dlg.id='dlg';dlg.hidden=true;document.body.appendChild(dlg);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.hidden=true;});
-function askPw(name,msgTxt){
- let saved='';try{saved=localStorage.getItem('tl_pw')||''}catch(e){}
- dlg.hidden=false;dlg.innerHTML='<div class="box"><b>🔒 티켓 PDF 열기</b><p>'+(msgTxt||'비밀번호를 입력하세요 (이 기기에만 저장)')+'</p><input id="pw" type="password" autocomplete="off" value="'+saved.replace(/"/g,'')+'"><div id="pr"></div><div class="row"><button id="pgo" type="button">열기</button><button id="pcl" type="button">닫기</button></div></div>';
+function askPw(name){
+ if(PDFB[name]){openFS(name);return;}
+ dlg.hidden=false;dlg.innerHTML='<div class="box"><b>🔒 티켓 PDF 열기</b><p>비밀번호를 입력하세요 (이 기기에만 저장)</p><input id="pw" type="password" autocomplete="off"><div id="pr"></div><div class="row"><button id="pgo" type="button">열기</button><button id="pcl" type="button">닫기</button></div></div>';
  const go=async()=>{const pw=document.getElementById('pw').value,pr=document.getElementById('pr');pr.textContent='복호화 중…';
-  try{const bytes=await decDoc(name,pw);try{localStorage.setItem('tl_pw',pw)}catch(e){}
-   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-   pr.innerHTML='✅ 복호화 완료 <a href="'+url+'" target="_blank" rel="noopener">📄 PDF 열기</a> <a href="'+url+'" download="'+name+'.pdf">⬇️ 저장</a>';}
-  catch(e){try{localStorage.removeItem('tl_pw')}catch(_){}pr.textContent='비밀번호가 틀렸거나 파일을 불러오지 못했습니다.';}};
- document.getElementById('pgo').onclick=go;document.getElementById('pcl').onclick=()=>{dlg.hidden=true;};
- if(saved)go();
-}
+  try{await decDoc(name,pw);}catch(e){pr.textContent='비밀번호가 틀렸거나 파일을 불러오지 못했습니다.';return;}
+  PW=pw;try{localStorage.setItem('tl_pw',pw)}catch(e){}dlg.hidden=true;await unlockAll(pw);openFS(name);};
+ document.getElementById('pgo').onclick=go;document.getElementById('pcl').onclick=()=>{dlg.hidden=true;};}
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.dec');if(b)askPw(b.dataset.doc);});
+if(PW)unlockAll(PW);
 loadMaps();
 layout();update();
 document.fonts&&document.fonts.ready.then(()=>{layout();update();});
