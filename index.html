@@ -373,8 +373,8 @@ async function decDoc(name,pw){
  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(f.iv)},KEYC.key,b64(f.ct)));
 }
 let pdfjsP=null;
-const loadPdfjs=()=>pdfjsP||(pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
- s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(pdfjsLib);};s.onerror=()=>{pdfjsP=null;rej(new Error('pdf.js'));};document.head.appendChild(s);}));
+const loadPdfjs=()=>pdfjsP||(pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';
+ s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';res(pdfjsLib);};s.onerror=()=>{pdfjsP=null;rej(new Error('pdf.js'));};document.head.appendChild(s);}));
 async function makeThumb(name){const lib=await loadPdfjs();const doc=await lib.getDocument({data:PDFB[name].slice()}).promise;const pg=await doc.getPage(1);
  const dpr=Math.min(devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:170*dpr/v0.width});
  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.style.width='170px';THUMB[name]=c;}
@@ -411,6 +411,7 @@ function askPw(name){
  document.getElementById('pgo').onclick=go;document.getElementById('pcl').onclick=()=>{dlg.hidden=true;};}
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.dec');if(b)askPw(b.dataset.doc);});
 if(PW)unlockAll(PW);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 loadMaps();
 layout();update();
 document.fonts&&document.fonts.ready.then(()=>{layout();update();});
