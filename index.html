@@ -78,6 +78,7 @@ h1{margin:0;font:700 19px var(--fd)}
 #mt{pointer-events:auto;background:var(--surface);border-radius:14px;padding:6px 10px;font-size:12px;box-shadow:var(--shadow);max-width:72%;line-height:1.4}
 #me{pointer-events:auto;border:0;background:var(--accent);color:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
 #navgo{position:absolute;left:8px;bottom:8px;z-index:2;background:#1a73e8;color:#fff;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}#navgo[hidden]{display:none}
+.pin.tk{margin-left:8px;color:#d4577a}
 footer{padding:6px 14px 10px;display:flex;flex-direction:column;gap:6px}
 .bar{height:4px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
 .hint{font-size:11.5px;color:var(--muted);text-align:center}
@@ -182,13 +183,16 @@ S('20:00','이스타항공 ZE608 출발','나리타 20:00 출발, 인천 22:40 �
 const rail=document.getElementById('rail'),chips=document.getElementById('chips'),prog=document.getElementById('prog');
 const q=encodeURIComponent;
 const gm=(o,d,m)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+q(o):'')+'&destination='+q(d)+'&travelmode='+m;
+const HJ='https://gywjd239.github.io/tokyo-trip/';
+const TK=[[/인천 출발|ZE608|이스타항공/,'#passes','항공권'],[/체크인|체크아웃/,'#stays','숙소 확정서'],[/치이카와파크 입장/,'#stays','입장권'],[/크리스마스 마켓/,'#stays','당첨 티켓']];
+const tkLink=x=>{const t=TK.find(r=>r[0].test(x.title));return t?'<a class="pin tk" target="_blank" rel="noopener" href="'+HJ+t[1]+'">🎫 '+t[2]+' 보기 (효정 사이트)</a>':'';};
 const els=[];let curDay=0;const dayFirst={};
 let lastT='09:00',dd=1;
 D.forEach((x,i)=>{
  if(x.k==='day')dd=x.n;if(x.k==='stop')lastT=x.t;if(x.k==='seg')x.at=new Date('2026-12-'+String(8+dd).padStart(2,'0')+'T'+lastT+':00+09:00');
  const e=document.createElement('div');e.className='it';
  if(x.k==='day'){curDay=x.n;dayFirst[x.n]=i;e.innerHTML='<div class="day"><b>Day '+x.n+'</b><span>'+x.date+'</span><i>'+x.theme+'</i></div>';}
- else if(x.k==='stop'){e.innerHTML='<div class="stop '+x.st+'"><span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a></div>';}
+ else if(x.k==='stop'){e.innerHTML='<div class="stop '+x.st+'"><span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a>'+tkLink(x)+'</div>';}
  else{
   e.classList.add('seg');
   const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
