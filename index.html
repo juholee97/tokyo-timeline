@@ -184,7 +184,7 @@ const rail=document.getElementById('rail'),chips=document.getElementById('chips'
 const q=encodeURIComponent;
 const gm=(o,d,m)=>'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+q(o):'')+'&destination='+q(d)+'&travelmode='+m;
 const HJ='https://gywjd239.github.io/tokyo-trip/';
-const TK=[[/인천 출발|ZE608|이스타항공/,'#passes','항공권'],[/체크인|체크아웃/,'#stays','숙소 확정서'],[/치이카와파크 입장/,'#stays','입장권'],[/크리스마스 마켓/,'#stays','당첨 티켓']];
+const TK=[[/인천 출발|ZE608|이스타항공|세관 확인/,'#passes','항공권'],[/^체크인|^체크아웃/,'#stays','숙소 확정서'],[/치이카와파크 입장/,'#stays','입장권'],[/크리스마스 마켓/,'#stays','당첨 티켓']];
 const tkLink=x=>{const t=TK.find(r=>r[0].test(x.title));return t?'<a class="pin tk" target="_blank" rel="noopener" href="'+HJ+t[1]+'">🎫 '+t[2]+' 보기 (효정 사이트)</a>':'';};
 const els=[];let curDay=0;const dayFirst={};
 let lastT='09:00',dd=1;
