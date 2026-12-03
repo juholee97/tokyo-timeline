@@ -229,8 +229,11 @@ for(let n=0;n<=4;n++){const b=document.createElement('button');b.className='chip
 const track=document.getElementById('track'),ov=document.getElementById('ov'),spEl=document.getElementById('sp');
 let W=0,RH=0;const HOLD=100;let fdir=0,fi=-1,fo=0,fgoal=0,fraf=0;
 let SEG=[],YA=[],SNAPS=[],TOT=0,CX=[],HT=[],BASE=[],TB=[],PH=[],tick=false,lastDay=-1,curY=-1;
-function goto(i,smooth=true){if(fdir){fgoal=0;fo=0;endFocus();}scrollTo({top:YA[i],behavior:smooth?'smooth':'auto'});}
-function snapNearest(y){let b=SNAPS[0],bd=1e9;for(const v of SNAPS){const d=Math.abs(v-y);if(d<bd){bd=d;b=v;}}scrollTo({top:b,behavior:'smooth'});}
+function goto(i,smooth=true){if(fdir){fgoal=0;fo=0;endFocus();}if(smooth){HTML.style.scrollSnapType='none';animTo(YA[i],()=>{if(!fdir)HTML.style.scrollSnapType='';});}else scrollTo(0,YA[i]);}
+let anim=0;
+function animTo(b,done){cancelAnimationFrame(anim);const y0=scrollY,dist=b-y0,dur=Math.min(520,200+Math.abs(dist)*.35);if(Math.abs(dist)<1){done&&done();return;}const t0=performance.now();
+ const f=n=>{const u=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-u,3);scrollTo(0,y0+dist*e);if(u<1)anim=requestAnimationFrame(f);else{anim=0;done&&done();}};anim=requestAnimationFrame(f);}
+function snapNearest(y){let b=SNAPS[0],bd=1e9;for(const v of SNAPS){const d=Math.abs(v-y);if(d<bd){bd=d;b=v;}}HTML.style.scrollSnapType='none';animTo(b,()=>{if(!fdir)HTML.style.scrollSnapType='';});}
 function layout(){
  W=rail.clientWidth;RH=rail.clientHeight;
  const first=els[0].e,last=els[els.length-1].e;
@@ -243,7 +246,7 @@ function layout(){
   els.forEach((o,i)=>{if(o.x.todo){tdpRender(i);PH[i]=Math.min(tdp.querySelector('.tdc').offsetHeight,RH*.9);}});
   tdp.hidden=true;tdp.style.visibility='';tdpI=-1;}
  // 카드별 기준 위치(이동 카드는 지도 공간 확보 위해 아래로, 할 일 카드는 위로)
- els.forEach((o,i)=>{BASE[i]=o.x.k==='seg'&&o.x.from?Math.round(RH*.16):(o.x.todo?-Math.round(RH*.05):0);
+ els.forEach((o,i)=>{BASE[i]=o.x.k==='seg'&&o.x.from?Math.round(RH*.05):(o.x.todo?-Math.round(RH*.05):0);
   TB[i]=o.x.todo?-(HT[i]*1.14/2+30+(PH[i]||0)/2):0;});
  // 스크롤 구간표
  SEG=[];YA=[];YB=[];SNAPS=[];let y=0;const n=els.length;
@@ -259,7 +262,7 @@ function focusTy(i,d){const o=els[i],s=1.14;
  if(d>0)return TB[i];
  const isMap=o.x.k==='seg'&&o.x.from;const ph=isMap?bigMapH()+(mapExtra||40):(pop._h||110);
  return HT[i]*s/2+ph/2-3;}
-let mapExtra=0;
+let mapExtra=0,mapwH=0;
 function canFocus(i,d){const o=els[i];if(!o)return false;
  if(d>0)return !!o.x.todo;
  if(o.x.k==='seg'&&o.x.from)return true;const t=tkOf(o.x);return !!(t&&t[3]&&THUMB[t[3]]);}
@@ -282,7 +285,7 @@ function update(){
  else{const u=(y-s.y0)/(s.y1-s.y0),e=Math.min(1,u/.5),ee=e*e*(3-2*e);x=s.x0+(s.x1-s.x0)*u;ty=s.a+(s.b-s.a)*ee;}
  track.style.transform='translate3d('+(W/2-x)+'px,'+ty.toFixed(1)+'px,0)';
  const best=nearestIdx(x);let gsc=1.14,gop=1;
- for(let i=Math.max(0,best-3);i<=Math.min(els.length-1,best+3);i++){
+ for(let i=Math.max(0,best-2);i<=Math.min(els.length-1,best+2);i++){
   const o=els[i],e=o.e,d=Math.abs(CX[i]-x),t=Math.min(d/(W*.55),1);let sc,op;
   if(o.x.k==='seg'){sc=1-t*.1;op=1-t*.35;
    const p=Math.max(0,Math.min(1,(x-o.left)/o.w)),m=o.x.m;let vx=p*(o.tw-o.vw),vy=0,vr=0;
@@ -307,13 +310,13 @@ addEventListener('keydown',ev=>{const k=ev.key;if(ev.target.closest&&ev.target.c
  else if((k==='ArrowRight'||k==='ArrowLeft')&&!fdir){const i=nearestIdx(CX[cur]);goto(k==='ArrowRight'?Math.min(els.length-1,i+1):Math.max(0,i-1));ev.preventDefault();}});
 // 좌우 스와이프 → 세로 스크롤 값으로 변환, 손 떼면 가까운 카드로 자석처럼 붙음
 let sx0=null,sy0=0,sxL=0,stL=0,svx=0,ax=0;const HTML=document.documentElement;
-rail.addEventListener('touchstart',e=>{const t=e.touches[0];sx0=t.clientX;sy0=t.clientY;sxL=sx0;stL=performance.now();svx=0;ax=0;},{passive:true});
+rail.addEventListener('touchstart',e=>{cancelAnimationFrame(anim);anim=0;const t=e.touches[0];sx0=t.clientX;sy0=t.clientY;sxL=sx0;stL=performance.now();svx=0;ax=0;},{passive:true});
 rail.addEventListener('touchmove',e=>{if(sx0==null)return;const t=e.touches[0];
  if(!ax){const dx=t.clientX-sx0,dy=t.clientY-sy0;if(Math.abs(dx)<10&&Math.abs(dy)<10)return;ax=Math.abs(dx)>Math.abs(dy)?1:2;if(ax===1&&!fdir)HTML.style.scrollSnapType='none';}
  if(ax!==1||fdir)return;
  const n=performance.now(),dx=t.clientX-sxL;svx=dx/Math.max(1,n-stL);sxL=t.clientX;stL=n;scrollBy(0,-dx);},{passive:true});
 const endSwipe=e=>{if(sx0==null)return;
- if(ax===1&&!fdir){HTML.style.scrollSnapType='';snapNearest(scrollY-svx*160);}
+ if(ax===1&&!fdir){snapNearest(scrollY-svx*220);}
  else if(ax===2){const t=e.changedTouches&&e.changedTouches[0],dy=t?t.clientY-sy0:0;if(Math.abs(dy)>36)pushFocus(dy<0?1:-1);}
  sx0=null;ax=0;};
 rail.addEventListener('touchend',endSwipe,{passive:true});rail.addEventListener('touchcancel',endSwipe,{passive:true});
@@ -467,7 +470,7 @@ const pop=document.createElement('div');pop.id='tkpop';pop.hidden=true;ov.append
 pop.onclick=()=>{if(pop.dataset.doc)openFS(pop.dataset.doc);};
 function tkPop(i,g){const o=els[i],t=o&&tkOf(o.x),n=t&&t[3];
  if(!n||!THUMB[n]){pop.hidden=true;return;}
- if(pop.dataset.doc!==n||!pop.firstChild){pop.dataset.doc=n;pop.innerHTML='<div class="tw"></div><small>🎫 탭하면 전체화면</small><div class="neck"></div>';pop.firstChild.appendChild(THUMB[n]);pop.classList.remove('pull');void pop.offsetWidth;pop.classList.add('pull');pop._h=0;}
+ if(pop.dataset.doc!==n||!pop.firstChild){pop.dataset.doc=n;pop.innerHTML='<div class="tw"></div><small>🎫 탭하면 전체화면</small><div class="neck"></div>';pop.firstChild.appendChild(THUMB[n]);pop.classList.remove('pull');requestAnimationFrame(()=>pop.classList.add('pull'));pop._h=0;}
  pop.hidden=false;if(!pop._h)pop._h=pop.offsetHeight||100;
  pop.style.transform='translate3d('+g.sx.toFixed(1)+'px,'+(g.top+3-pop._h).toFixed(1)+'px,0) translateX(-50%)';pop.style.opacity=g.op;}
 // 전체화면 뷰어 (모든 페이지를 캔버스로, 핀치줌 가능)
@@ -513,11 +516,11 @@ rail.addEventListener('click',ev=>{const b=ev.target.closest('.td');if(b){const 
 const mapw=document.getElementById('mapw'),mapEl=document.getElementById('map');let mapShown=null;ov.appendChild(mapw);
 function mapPop(i,g){const o=els[i];
  if(!o||o.x.k!=='seg'||!o.x.from){mapw.classList.add('off');mapShown=null;return;}
- const h=(fdir<0&&fi===i)?bigMapH():Math.round(Math.max(140,Math.min(RH/2+BASE[i]-HT[i]*.95/2-39,340)));
- if(Math.abs(h-mapH)>10){mapH=h;mapEl.style.height=h+'px';mapExtra=mapw.offsetHeight-h;if(gready){google.maps.event.trigger(gmap,'resize');if(lastB)gmap.fitBounds(lastB,36);}}
- if(mapShown!==i){mapShown=i;mapw.classList.remove('pull');void mapw.offsetWidth;mapw.classList.add('pull');}
+ const h=(fdir<0&&fi===i)?bigMapH():Math.round(Math.max(120,Math.min(RH/2+BASE[i]-HT[i]*.95/2-39,210)));
+ if(Math.abs(h-mapH)>10){mapH=h;mapEl.style.height=h+'px';mapExtra=mapw.offsetHeight-h;mapwH=mapw.offsetHeight;if(gready){google.maps.event.trigger(gmap,'resize');if(lastB)gmap.fitBounds(lastB,36);}}
+ if(mapShown!==i){mapShown=i;mapw.classList.remove('pull');requestAnimationFrame(()=>mapw.classList.add('pull'));}
  mapw.classList.remove('off');
- mapw.style.transform='translate3d('+g.sx.toFixed(1)+'px,'+(g.top+3-mapw.offsetHeight).toFixed(1)+'px,0) translateX(-50%)';mapw.style.opacity=g.op;}
+ mapw.style.transform='translate3d('+g.sx.toFixed(1)+'px,'+(g.top+3-(mapwH||mapw.offsetHeight)).toFixed(1)+'px,0) translateX(-50%)';mapw.style.opacity=g.op;}
 // 카드에 다가오면 카드 아래로 뽑혀 나오는 할 일 패널
 const tdp=document.createElement('div');tdp.id='tdpop';tdp.hidden=true;ov.appendChild(tdp);let tdpI=-1,tdFold=false;
 function tdpCount(){const n=document.getElementById('tdn');if(n&&tdpI>=0)n.textContent=tdCount(tdpI)+'/'+els[tdpI].x.todo.length;}
@@ -525,7 +528,7 @@ function tdpRender(i){tdpI=i;const x=els[i].x;
  tdp.innerHTML='<div class="neck dn"></div><div class="tdc'+(tdFold?' fold':'')+'"><div class="tdh"><b>☑ 할 일 <span id="tdn"></span></b><small>탭하여 접기/펼치기</small></div><div class="tdl">'+x.todo.map((t,j)=>'<label class="tdi'+(TD[tdKey(i,j)]?' on':'')+'"><input type="checkbox" data-j="'+j+'"'+(TD[tdKey(i,j)]?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div></div>';
  tdp.querySelector('.tdh').onclick=()=>{tdFold=!tdFold;tdp.querySelector('.tdc').classList.toggle('fold',tdFold);};
  tdp.querySelectorAll('input').forEach(c=>c.onchange=()=>{const k=tdKey(i,+c.dataset.j);if(c.checked)TD[k]=1;else delete TD[k];c.parentElement.classList.toggle('on',c.checked);tdSave();tdRefresh();tdpCount();});
- tdp.classList.remove('pull');void tdp.offsetWidth;tdp.classList.add('pull');tdpCount();}
+ tdp.classList.remove('pull');requestAnimationFrame(()=>tdp.classList.add('pull'));tdpCount();}
 function tdPop(i,g){const o=els[i];if(!o||!o.x.todo){tdp.hidden=true;tdpI=-1;return;}
  if(tdpI!==i)tdpRender(i);
  tdp.hidden=false;tdp.style.transform='translate3d('+g.sx.toFixed(1)+'px,'+(g.bottom-3).toFixed(1)+'px,0) translateX(-50%)';tdp.style.opacity=g.op;}
