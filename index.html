@@ -246,7 +246,7 @@ function layout(){
   els.forEach((o,i)=>{if(o.x.todo){tdpRender(i);PH[i]=Math.min(tdp.querySelector('.tdc').offsetHeight,RH*.9);}});
   tdp.hidden=true;tdp.style.visibility='';tdpI=-1;}
  // 카드별 기준 위치(이동 카드는 지도 공간 확보 위해 아래로, 할 일 카드는 위로)
- els.forEach((o,i)=>{BASE[i]=o.x.k==='seg'&&o.x.from?Math.round(RH*.05):(o.x.todo?-Math.round(RH*.05):0);
+ els.forEach((o,i)=>{BASE[i]=o.x.k==='seg'&&o.x.from?0:(o.x.todo?-Math.round(RH*.05):0);
   TB[i]=o.x.todo?-(HT[i]*1.14/2+30+(PH[i]||0)/2):0;});
  // 스크롤 구간표
  SEG=[];YA=[];YB=[];SNAPS=[];let y=0;const n=els.length;
@@ -516,7 +516,7 @@ rail.addEventListener('click',ev=>{const b=ev.target.closest('.td');if(b){const 
 const mapw=document.getElementById('mapw'),mapEl=document.getElementById('map');let mapShown=null;ov.appendChild(mapw);
 function mapPop(i,g){const o=els[i];
  if(!o||o.x.k!=='seg'||!o.x.from){mapw.classList.add('off');mapShown=null;return;}
- const h=(fdir<0&&fi===i)?bigMapH():Math.round(Math.max(120,Math.min(RH/2+BASE[i]-HT[i]*.95/2-39,210)));
+ const h=(fdir<0&&fi===i)?bigMapH():Math.round(Math.max(90,Math.min(RH/2+BASE[i]-HT[i]*.95/2-39,140)));
  if(Math.abs(h-mapH)>10){mapH=h;mapEl.style.height=h+'px';mapExtra=mapw.offsetHeight-h;mapwH=mapw.offsetHeight;if(gready){google.maps.event.trigger(gmap,'resize');if(lastB)gmap.fitBounds(lastB,36);}}
  if(mapShown!==i){mapShown=i;mapw.classList.remove('pull');requestAnimationFrame(()=>mapw.classList.add('pull'));}
  mapw.classList.remove('off');
