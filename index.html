@@ -106,7 +106,7 @@ h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;whit
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">좌우로 밀어서 카드 이동 · 위로 밀면 체크리스트, 아래로 밀면 지도·티켓이 가운데로 (반대로 밀면 복귀)</div>
-  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v15 · 12/04 11:50 · 탭하여 최신 확인</button>
+  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v16 · 12/04 12:00 · 탭하여 최신 확인</button>
   <span id="fps"></span>
 </footer>
 </div>
@@ -297,7 +297,7 @@ function update(){
    const p=Math.max(0,Math.min(1,(x-o.left)/o.w)),m=o.x.m;let vx=p*(o.tw-o.vw),vy=0,vr=0;
    if(m==='plane'){vy=-Math.sin(Math.PI*p)*26;vr=-Math.cos(Math.PI*p)*12;}
    o.veh.style.transform='translate3d('+vx.toFixed(1)+'px,'+vy.toFixed(1)+'px,0) rotate('+vr.toFixed(1)+'deg)';
-   const rb=Math.round(-x*.6/3)*3;if(rb!==o._rb){o._rb=rb;o.rl.style.backgroundPositionX=rb+'px';}
+   
    for(const sn of o.stns){const on=p>=+sn.dataset.pos-0.001&&p>0;if(on!==sn._on){sn._on=on;sn.classList.toggle('p',on);}}
    const on=t<.9;if(on!==o._on){o._on=on;e.classList.toggle('on',on);}
   }else{sc=1.14-t*.46;op=1-t*.55;const f=Math.max(0,1-t*1.6);const fq=Math.round(f*8)/8;if(fq!==o._f){o._f=fq;e.style.setProperty('--f',fq);}}
