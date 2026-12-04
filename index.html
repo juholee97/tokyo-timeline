@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{padding:12px 14px 6px;display:flex;flex-direction:column;gap:8px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-h1{margin:0;font:700 19px var(--fd)}
+h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}.chr{display:none;background:center/contain no-repeat}body.chars .chr{display:inline-block}.trio{display:inline-flex;gap:1px}.trio .chr{width:22px;height:24px}.day .chr{width:72px;height:72px;margin:-8px auto 6px}body.chars .day .chr{display:block}.tdh .chr{width:24px;height:24px;vertical-align:-7px;margin-right:4px}.stop .chr.pk{position:absolute;right:10px;top:-30px;width:44px;height:44px}.stop{position:relative}
 .orig{font-size:12px;color:var(--accent-ink);text-decoration:none;background:var(--blush);padding:6px 10px;border-radius:99px;white-space:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:13px;padding:7px 12px;border-radius:99px;cursor:pointer}
@@ -97,7 +97,7 @@ h1{margin:0;font:700 19px var(--fd)}
 <body>
 <div id="stage">
 <header>
-  <div class="top"><h1>도쿄 여행 타임라인</h1><a class="orig" href="https://gywjd239.github.io/tokyo-trip/">효정이 만든 원본 일정 ↗</a></div>
+  <div class="top"><h1><span class="trio"><i class="chr" data-c="usagi"></i><i class="chr" data-c="chiikawa"></i><i class="chr" data-c="hachi"></i></span>도쿄 여행 타임라인</h1><a class="orig" href="https://gywjd239.github.io/tokyo-trip/">효정이 일정 ↗</a></div>
   <div class="chips" id="chips"></div>
 </header>
 <div id="rail" aria-label="여행 타임라인"><div id="track"></div><div id="ov"></div></div>
@@ -105,7 +105,7 @@ h1{margin:0;font:700 19px var(--fd)}
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">좌우로 밀어서 카드 이동 · 위로 밀면 체크리스트, 아래로 밀면 지도·티켓이 가운데로 (반대로 밀면 복귀)</div>
-  <button id="ver" type="button">v11 · 12/04 05:00 · 탭하여 최신 확인</button>
+  <button id="ver" type="button">v12 · 12/04 11:20 · 탭하여 최신 확인</button>
   <span id="fps"></span>
 </footer>
 </div>
@@ -214,8 +214,8 @@ let lastT='09:00',dd=1;
 D.forEach((x,i)=>{
  if(x.k==='day')dd=x.n;if(x.k==='stop')x.todo=TODO[dd+'|'+x.t]||null;if(x.k==='stop')lastT=x.t;if(x.k==='seg')x.at=new Date('2026-12-'+String(8+dd).padStart(2,'0')+'T'+lastT+':00+09:00');
  const e=document.createElement('div');e.className='it';
- if(x.k==='day'){curDay=x.n;dayFirst[x.n]=i;e.innerHTML='<div class="day"><b>Day '+x.n+'</b><span>'+x.date+'</span><i>'+x.theme+'</i></div>';}
- else if(x.k==='stop'){e.innerHTML='<div class="stop '+x.st+'"><span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+(x.place?'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a>':'')+tkLink(x)+'</div>';}
+ if(x.k==='day'){curDay=x.n;dayFirst[x.n]=i;e.innerHTML='<div class="day"><div class="chr" data-c="'+(['chiikawa','usagi','party','hachi','usagi'][x.n]||'chiikawa')+'"></div><b>Day '+x.n+'</b><span>'+x.date+'</span><i>'+x.theme+'</i></div>';}
+ else if(x.k==='stop'){const pk=[[/치이카와파크/,'party'],[/크리스마스 마켓/,'hachi'],[/긴자 하포/,'usagi'],[/인천 출발/,'chiikawa']].find(r=>r[0].test(x.title));e.innerHTML='<div class="stop '+x.st+'">'+(pk?'<i class="chr pk" data-c="'+pk[1]+'"></i>':'')+'<span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+(x.place?'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a>':'')+tkLink(x)+'</div>';}
  else{
   e.classList.add('seg');
   const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
@@ -475,10 +475,13 @@ const isImg=b=>b&&b.length>4&&((b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===
 async function makeThumb(name){if(isImg(PDFB[name])){const bm=await createImageBitmap(new Blob([PDFB[name]]));const dpr=Math.min(devicePixelRatio||1,2),w=170*dpr,c=document.createElement('canvas');c.width=w;c.height=Math.round(bm.height*w/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);c.style.width='170px';THUMB[name]=c;return;}const lib=await loadPdfjs();const doc=await lib.getDocument({data:PDFB[name].slice()}).promise;const pg=await doc.getPage(1);
  const dpr=Math.min(devicePixelRatio||1,2),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:170*dpr/v0.width});
  const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.style.width='170px';THUMB[name]=c;}
+const CHR={chiikawa:'c_chiikawa',usagi:'c_usagi',party:'c_party',hachi:'c_hachi'};
+async function loadChars(pw){try{let css='';for(const[k,f]of Object.entries(CHR)){const b=await decDoc(f,pw);css+='.chr[data-c='+k+']{background-image:url('+URL.createObjectURL(new Blob([b],{type:'image/png'}))+')}';}
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);document.body.classList.add('chars');layout();update();}catch(e){}}
 async function unlockAll(pw){ // 저장된 비밀번호로 4개 문서 자동 복호화 + 썸네일
  for(const n of ['lj211','ze608','hotel','park','happo']){try{PDFB[n]=await decDoc(n,pw);}catch(e){if(n==='happo')continue;PW='';try{localStorage.removeItem('tl_pw')}catch(_){}return false;}}
  try{await Promise.all(Object.keys(PDFB).map(makeThumb));}catch(e){}
- tkPop(cur);return true;}
+ loadChars(pw);tkPop(cur);return true;}
 const tkOf=x=>x&&x.k==='stop'?TK.find(r=>r[0].test(x.title)):null;
 // 카드 위로 뻗어 나오는 티켓 팝업
 const pop=document.createElement('div');pop.id='tkpop';pop.hidden=true;ov.appendChild(pop);
@@ -540,7 +543,7 @@ function mapPop(i,g){const o=els[i];
 const tdp=document.createElement('div');tdp.id='tdpop';tdp.hidden=true;ov.appendChild(tdp);let tdpI=-1,tdFold=false;
 function tdpCount(){const n=document.getElementById('tdn');if(n&&tdpI>=0)n.textContent=tdCount(tdpI)+'/'+els[tdpI].x.todo.length;}
 function tdpRender(i){tdpI=i;const x=els[i].x;
- tdp.innerHTML='<div class="neck dn"></div><div class="tdc'+(tdFold?' fold':'')+'"><div class="tdh"><b>☑ 할 일 <span id="tdn"></span></b><small>탭하여 접기/펼치기</small></div><div class="tdl">'+x.todo.map((t,j)=>'<label class="tdi'+(TD[tdKey(i,j)]?' on':'')+'"><input type="checkbox" data-j="'+j+'"'+(TD[tdKey(i,j)]?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div></div>';
+ tdp.innerHTML='<div class="neck dn"></div><div class="tdc'+(tdFold?' fold':'')+'"><div class="tdh"><b><i class="chr" data-c="chiikawa"></i>할 일 <span id="tdn"></span></b><small>탭하여 접기/펼치기</small></div><div class="tdl">'+x.todo.map((t,j)=>'<label class="tdi'+(TD[tdKey(i,j)]?' on':'')+'"><input type="checkbox" data-j="'+j+'"'+(TD[tdKey(i,j)]?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div></div>';
  tdp.querySelector('.tdh').onclick=()=>{tdFold=!tdFold;tdp.querySelector('.tdc').classList.toggle('fold',tdFold);};
  tdp.querySelectorAll('input').forEach(c=>c.onchange=()=>{const k=tdKey(i,+c.dataset.j);if(c.checked)TD[k]=1;else delete TD[k];c.parentElement.classList.toggle('on',c.checked);tdSave();tdRefresh();tdpCount();});
  tdp.classList.remove('pull');requestAnimationFrame(()=>tdp.classList.add('pull'));tdpCount();}
