@@ -34,6 +34,13 @@ h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;whit
 #rail::-webkit-scrollbar{display:none}
 .it{flex:none}
 .stop{width:min(74vw,330px);background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:16px 18px 14px;border-top:5px solid var(--sky-ink)}
+
+.stop.tkt{position:relative;border-top:0;padding:42px 18px 34px;background:radial-gradient(circle at 0 28px,var(--bg) 9px,transparent 10px),radial-gradient(circle at 100% 28px,var(--bg) 9px,transparent 10px),linear-gradient(var(--surface),var(--surface));--tc:var(--sky-ink)}
+.stop.tkt::before{content:attr(data-tk);position:absolute;left:0;right:0;top:0;height:28px;border-radius:24px 24px 0 0;display:flex;align-items:center;padding:0 22px;font:700 11px/1 var(--fb);letter-spacing:1.5px;color:#fff;background:var(--tc);border-bottom:2px dashed rgba(255,255,255,.65);white-space:pre}
+.stop.tkt::after{content:'';position:absolute;left:18px;right:18px;bottom:11px;height:14px;opacity:.5;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
+.stop.tk-train{--tc:#2f8a6c}.stop.tk-subway{--tc:#d9902b}
+.stop.tk-subway::after{height:9px;bottom:13px;opacity:.85;border-radius:2px;background:linear-gradient(#3a3d52,#22243a)}
+.stop.tk-plane::after{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px,var(--ink) 3px 6px,transparent 6px 7px,var(--ink) 7px 8px,transparent 8px 11px)}
 .stop.ok{border-top-color:var(--mint-ink)}.stop.plan{border-top-color:var(--sky-ink)}.stop.draft{border-top-color:var(--gold)}
 .stop .t{font:700 26px var(--fd);letter-spacing:.5px}
 .stop h3{margin:2px 0 4px;font-size:18px;line-height:1.3}
@@ -106,7 +113,7 @@ h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;whit
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">좌우로 밀어서 카드 이동 · 위로 밀면 체크리스트, 아래로 밀면 지도·티켓이 가운데로 (반대로 밀면 복귀)</div>
-  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v16 · 12/04 12:00 · 탭하여 최신 확인</button>
+  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v17 · 12/04 12:10 · 탭하여 최신 확인</button>
   <span id="fps"></span>
 </footer>
 </div>
@@ -216,7 +223,7 @@ D.forEach((x,i)=>{
  if(x.k==='day')dd=x.n;if(x.k==='stop')x.todo=TODO[dd+'|'+x.t]||null;if(x.k==='stop')lastT=x.t;if(x.k==='seg')x.at=new Date('2026-12-'+String(8+dd).padStart(2,'0')+'T'+lastT+':00+09:00');
  const e=document.createElement('div');e.className='it';
  if(x.k==='day'){curDay=x.n;dayFirst[x.n]=i;e.innerHTML='<div class="day"><div class="chr" data-c="'+(['chiikawa','usagi','party','hachi','usagi'][x.n]||'chiikawa')+'"></div><b>Day '+x.n+'</b><span>'+x.date+'</span><i>'+x.theme+'</i></div>';}
- else if(x.k==='stop'){const pk=[[/치이카와파크/,'party'],[/크리스마스 마켓/,'hachi'],[/긴자 하포/,'usagi'],[/인천 출발/,'chiikawa']].find(r=>r[0].test(x.title));e.innerHTML='<div class="stop '+x.st+'">'+(pk?'<i class="chr pk" data-c="'+pk[1]+'"></i>':'')+'<span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+(x.place?'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a>':'')+tkLink(x)+'</div>';}
+ else if(x.k==='stop'){const pk=[[/치이카와파크/,'party'],[/크리스마스 마켓/,'hachi'],[/긴자 하포/,'usagi'],[/인천 출발/,'chiikawa']].find(r=>r[0].test(x.title));const nx=D[i+1],TKM={plane:['plane','✈  BOARDING PASS · 탑승권'],train:['train','🚄  TRAIN TICKET · 승차권'],local:['train','🚆  RAIL TICKET · 승차권'],subway:['subway','🚇  METRO TICKET · 전철']},tm=nx&&nx.k==='seg'&&TKM[nx.m];e.innerHTML='<div class="stop '+x.st+(tm?' tkt tk-'+tm[0]+'" data-tk="'+tm[1]:'')+'">'+(pk?'<i class="chr pk" data-c="'+pk[1]+'"></i>':'')+'<span class="badge">'+ST[x.st]+'</span><div class="t">'+x.t+'</div><h3>'+x.title+'</h3>'+(x.note?'<p class="note">'+x.note+'</p>':'')+(x.place?'<a class="pin" href="https://www.google.com/maps/search/?api=1&query='+q(x.place)+'">📍 구글맵에서 위치</a>':'')+tkLink(x)+'</div>';}
  else{
   e.classList.add('seg');
   const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
