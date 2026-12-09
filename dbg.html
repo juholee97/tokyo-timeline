@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><pre id=o>loading</pre><script src="config.js"></script><script>
+const o=document.getElementById('o');
+const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(window.GMAPS_KEY)+'&v=weekly&loading=async&callback=ready';document.head.appendChild(s);
+window.ready=async()=>{try{const {Route}=await google.maps.importLibrary('routes');
+const dep=new Date('2026-12-09T08:20:00Z');
+const r=await Route.computeRoutes({origin:'Higashi-Shinjuku Station, Tokyo',destination:'Ginza Station, Tokyo',travelMode:'TRANSIT',departureTime:dep,fields:['legs','path','durationMillis']});
+const rt=r.routes[0];let out='dur '+rt.durationMillis+'\n';
+rt.legs.forEach(l=>l.steps.forEach((st,i)=>{const td=st.transitDetails;out+='STEP '+i+' '+st.travelMode+' '+(td&&td.transitLine?(td.transitLine.nameShort||td.transitLine.name)+' '+(td.stopDetails&&td.stopDetails.departureStop?td.stopDetails.departureStop.name:'')+'>'+(td.stopDetails&&td.stopDetails.arrivalStop?td.stopDetails.arrivalStop.name:''):'')+' n='+(st.path||[]).length+'\n'+(st.path||[]).map(p=>(+p.lat).toFixed(5)+','+(+p.lng).toFixed(5)).join(' ')+'\n';}));
+o.textContent=out;}catch(e){o.textContent='ERR '+e.message;}};
+</script>
