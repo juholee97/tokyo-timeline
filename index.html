@@ -42,6 +42,22 @@ h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;whit
 .stop.tk-subway::after{height:9px;bottom:13px;opacity:.85;border-radius:2px;background:linear-gradient(#3a3d52,#22243a)}
 .stop.tk-plane::after{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px,var(--ink) 3px 6px,transparent 6px 7px,var(--ink) 7px 8px,transparent 8px 11px)}
 #nexg{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 40px;-webkit-overflow-scrolling:touch}#nexg[hidden]{display:none}
+.rbar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 2px 2px;gap:2px}.rbar i{display:block;min-width:6px;border-radius:3px}
+.rmeta{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin:2px 2px 0}.rmeta b{font-size:15px;color:var(--ink)}
+#rsh{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#rsh[hidden]{display:none}
+#rsh .in{width:100%;max-height:90vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:22px 22px 0 0;padding:14px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#rsh .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}#rsh .top b{font-size:15px}
+#rsh .x{border:0;background:var(--surface2);color:var(--ink);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer}
+#rsh .od{background:var(--surface2);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7}#rsh .od span{display:inline-block;min-width:34px;font-size:11px;font-weight:700;color:#fff;border-radius:6px;text-align:center;padding:1px 5px;margin-right:8px}
+#rsh .od .a{background:#2f8a6c}#rsh .od .b{background:#e5484d}
+#rsh .tabs{display:flex;gap:6px;margin:10px 0}#rsh .tabs a{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:99px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--surface)}#rsh .tabs a.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+#rsh .big{display:flex;align-items:baseline;gap:10px;margin:6px 2px 0}#rsh .big b{font:800 30px var(--fd,inherit);color:var(--ink)}#rsh .big span{font-size:13px;color:var(--muted)}
+#rsh .lst{margin:14px 0 4px}#rsh .st{display:flex;gap:12px;min-height:56px}
+#rsh .ic{position:relative;width:34px;flex:none;display:flex;flex-direction:column;align-items:center}#rsh .ic em{font-style:normal;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--surface2);border:2px solid var(--lc,var(--line))}
+#rsh .ic::after{content:'';flex:1;width:5px;border-radius:3px;background:var(--lc,var(--line));margin:2px 0}#rsh .st.last .ic::after{display:none}#rsh .st.walk .ic::after{background:repeating-linear-gradient(180deg,var(--muted) 0 5px,transparent 5px 10px);width:3px}
+#rsh .tx{padding:3px 0 14px;font-size:14px;line-height:1.5}#rsh .tx b{display:block}#rsh .tx small{display:block;color:var(--muted);font-size:12px}#rsh .tx .ln{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;background:var(--lc)}
+#rsh .nt{font-size:11.5px;color:var(--muted);margin:8px 2px 0;line-height:1.5}
+
 .ngh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}.ngh b{font-size:15px}.ngx{border:0;border-radius:99px;background:var(--surface2);color:var(--ink);font:inherit;font-size:12px;padding:6px 12px}
 .ngb{padding:12px 14px;max-width:560px;margin:0 auto}.ngtabs{display:flex;gap:6px;margin-bottom:10px}.ngtabs button{flex:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;font:inherit;font-size:12px;padding:8px 4px}.ngtabs .on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .ngc,.ngw{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px}.ngw{background:var(--butter)}.ngc small{color:var(--muted)}
@@ -119,7 +135,7 @@ h1{margin:0;font:700 17px var(--fd);display:flex;align-items:center;gap:5px;whit
 <footer>
   <div class="bar"><i id="prog"></i></div>
   <div class="hint">좌우로 밀어서 카드 이동 · 위로 밀면 체크리스트, 아래로 밀면 지도·티켓이 가운데로 (반대로 밀면 복귀)</div>
-  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v23 · 12/09 14:20 · 탭하여 최신 확인</button>
+  <button id="thm" type="button">🌗 화면: 자동</button> <button id="ver" type="button">v24 · 12/09 17:10 · 탭하여 최신 확인</button>
   <span id="fps"></span>
 </footer>
 </div>
@@ -141,6 +157,28 @@ const D=[];
 const day=(n,date,theme)=>D.push({k:'day',n,date,theme});
 const S=(t,title,note,st,place)=>D.push({k:'stop',t,title,note,st,place});
 const G=(m,title,dur,fare,steps,from,to,tip)=>D.push({k:'seg',m,title,dur,fare,steps,from,to,tip});
+// ---- 네이버식 경로 요약/단계 (수동 입력. 노선·정거장은 일정 구간만, 시간은 추정)
+const LC={train:'#d93a3a',local:'#2f8a6c',subway:'#e60012',bus:'#2f6fbf',taxi:'#f0a500',walk:'#9aa0a6',xfer:'#b0b4ba'};
+const FUKU='#9c5e31',MARU='#f62e36';
+const HIGA=[35.6989,139.7072],SANC=[35.6908,139.7043],GINZ=[35.6717,139.7650],IKEB=[35.7295,139.7109];
+const RT={
+ '호텔 → 긴자':[{t:'walk',m:7,a:'호텔',b:'히가시신주쿠역',note:'도보 약 7분 (추정)'},{t:'sub',m:2,a:'히가시신주쿠',b:'신주쿠산초메',line:'후쿠토신선',c:FUKU,n:1,co:[HIGA,SANC]},{t:'xfer',m:3,a:'신주쿠산초메역',note:'마루노우치선 승강장으로 환승'},{t:'sub',m:15,a:'신주쿠산초메',b:'긴자',line:'마루노우치선 · 이케부쿠로 방면',c:MARU,n:7,co:[SANC,GINZ]},{t:'walk',m:3,a:'긴자역',b:'미쓰코시',note:'도보 약 3분 (추정)'}],
+ '긴자 → 호텔':[{t:'walk',m:2,a:'블랙라벨 바',b:'긴자역',note:'긴자역 A4 직결 (바 위치 기준)'},{t:'sub',m:15,a:'긴자',b:'신주쿠산초메',line:'마루노우치선 · 오기쿠보 방면',c:MARU,n:7,co:[GINZ,SANC]},{t:'xfer',m:3,a:'신주쿠산초메역',note:'후쿠토신선 승강장으로 환승'},{t:'sub',m:2,a:'신주쿠산초메',b:'히가시신주쿠',line:'후쿠토신선 · 이케부쿠로 방면',c:FUKU,n:1,co:[SANC,HIGA]},{t:'walk',m:7,a:'히가시신주쿠역',b:'호텔',note:'도보 약 7분 (추정)'}],
+ '호텔 → 이케부쿠로':[{t:'walk',m:7,a:'호텔',b:'히가시신주쿠역',note:'도보 약 7분 (추정)'},{t:'sub',m:7,a:'히가시신주쿠',b:'이케부쿠로',line:'후쿠토신선 · 직통',c:FUKU,n:3,co:[HIGA,IKEB]}]
+};
+const pm=d=>{const m=String(d||'').match(/(\d+)(?:\s*~\s*(\d+))?\s*분/);return m?(m[2]?Math.round((+m[1]+ +m[2])/2):+m[1]):5;};
+const gw=x=>{try{return GEO.walk[x.from+'|'+x.to]}catch(e){return null}};
+function rsteps(x){
+ if(RT[x.title])return RT[x.title];
+ const st=x.steps,a=st[0],b=st[st.length-1],m=pm(x.dur);
+ if(x.m==='walk'){const w=gw(x);return [{t:'walk',m:w?w.m:m,a,b,note:w?'약 '+Math.round(w.d)+'m':'도보'}];}
+ if(x.m==='taxi')return [{t:'taxi',m,a,b,line:'택시',c:LC.taxi,note:'요금은 미터기 기준'}];
+ if(x.m==='plane')return [{t:'plane',m,a,b,line:'항공',c:'#4a78c2'}];
+ return [{t:'sub',m,a,b,line:MODE[x.m].replace(/^\S+\s/,''),c:LC[x.m]||LC.subway,n:Math.max(1,st.length-1),via:st.slice(1,-1).join(' → ')}];
+}
+const rsum=x=>{const r=rsteps(x);return {r,tot:r.reduce((s,y)=>s+y.m,0),xf:Math.max(0,r.filter(y=>y.t==='sub'||y.t==='train'||y.t==='local').length-1)};};
+const rbar=x=>{const {r,tot}=rsum(x);return '<div class="rbar">'+r.map(y=>'<i style="flex:'+Math.max(y.m,1)+';background:'+(y.t==='walk'?'repeating-linear-gradient(90deg,#9aa0a6 0 4px,#c9ccd0 4px 8px)':y.t==='xfer'?LC.xfer:(y.c||LC.walk))+'"></i>').join('')+'</div><div class="rmeta"><b>약 '+tot+'분</b><span>'+(x.fare||'')+(x.fare&&rsum(x).xf?' · ':'')+(rsum(x).xf?'환승 '+rsum(x).xf+'회':'')+'</span></div>';};
+
 // ---- 출발 전
 day(0,'출발 전','12/9 새벽까지 준비');
 S('D-7~D-3','신청·예약 (미리 해둘 것)','로밍·입국 등록·환전은 당일에 하면 늦습니다','prep','');
@@ -171,18 +209,18 @@ G('walk','마루이 → 돈키호테 가부키초','도보 약 10분 (예상)','
 S('15:50','드럭스토어 · 돈키호테 가부키초','동쪽 출구~가부키초 일대. 면세 5,000엔 이상(세전) 여권 지참. 40분 안에 끝내기','plan','ドン・キホーテ 新宿歌舞伎町店');
 G('walk','돈키호테 → 호텔','도보 약 10분 (예상)','',['돈키호테','호텔'],'ドン・キホーテ 新宿歌舞伎町店',HOTEL);
 S('16:30','체크인 · 샤워 · 정비','체크인 15:00 이후 가능. 쇼핑 짐 내려놓고 샤워 30분. 17:20 출발','ok',HOTEL);
-G('subway','호텔 → 긴자','약 25분 (역 도보 별도)','IC 약 210엔',['히가시신주쿠','신주쿠산초메','(마루노우치선)','긴자'],HOTEL,'Ginza Mitsukoshi');
+G('subway','호텔 → 긴자','약 30분','IC 약 210엔',['히가시신주쿠','신주쿠산초메','(마루노우치선)','긴자'],HOTEL,'Ginza Mitsukoshi');
 S('17:55','긴자 도착 · 하포로 이동','미쓰코시 앞 도착. 하포까지 도보 약 10분, 입장 18:30까지 여유 30분. 쇼핑은 신주쿠에서 끝냄(식사 후엔 미쓰코시 20:00·GINZA SIX 20:30 마감)','plan','Ginza Mitsukoshi');
 G('walk','미쓰코시 → 긴자 하포','약 10분','',['미쓰코시','긴자 나인 3호관'],'Ginza Mitsukoshi','Ginza Happo Ginza Nine 3');
 S('18:30','저녁 · 긴자 하포 해산물 뷔페','예약 재확인 완료 · 2명 · 120분제 야키니쿠&일식양중 뷔페(타라바게 포함 150종+) · 생일(배우자) 예약. 26,000엔. 10분 넘게 늦으면 취소 가능, 지각 시 03-6264-6825. 긴자 8-10 긴자 나인 3호관 B1F','ok','Ginza Happo Ginza Nine 3');
 G('walk','긴자 하포 → 블랙라벨 THE BAR','도보 5~10분 (예상)','',['긴자 하포','THE BAR'],'Ginza Happo Ginza Nine 3','サッポロ生ビール黒ラベル THE BAR 銀座');
 S('20:40','블랙라벨 THE BAR (긴자 플레이스 B1F)','서서 마시는 비어바(약 30석). 1인 2잔 제한 가능(오사카점 기준). 영업시간 현장 확인. 컨디션 안 되면 생략하고 바로 복귀','plan','サッポロ生ビール黒ラベル THE BAR 銀座');
-G('subway','긴자 → 호텔','약 25분 (역 도보 7분 별도)','IC 약 210엔',['긴자','신주쿠산초메','히가시신주쿠'],'サッポロ生ビール黒ラベル THE BAR 銀座',HOTEL);
+G('subway','긴자 → 호텔','약 29분','IC 약 210엔',['긴자','신주쿠산초메','히가시신주쿠'],'サッポロ生ビール黒ラベル THE BAR 銀座',HOTEL);
 S('22:00','호텔 복귀','21:20 바 출발 기준','plan',HOTEL);
 // ---- 12/10
 day(2,'12/10 (목)','이케부쿠로 치이카와파크 · 마쿠하리 마켓');
 S('09:30','호텔 출발','후쿠토신선 직통','plan',HOTEL);
-G('subway','호텔 → 이케부쿠로','약 7분','IC 약 180엔',['히가시신주쿠','니시와세다','조시가야','이케부쿠로'],HOTEL,'Sunshine City Ikebukuro');
+G('subway','호텔 → 이케부쿠로','약 14분','IC 약 180엔',['히가시신주쿠','니시와세다','조시가야','이케부쿠로'],HOTEL,'Sunshine City Ikebukuro');
 S('10:00','선샤인시티 캐릭터 숍','알파 2F, 10:00 개점. 입장 제한 확인 필요','plan','Sunshine City Ikebukuro');
 G('walk','선샤인시티 → 라멘집','도보','',['선샤인시티','라멘집'],'Sunshine City Ikebukuro','Ikebukuro Station');
 S('11:15','이른 점심 · 이케부쿠로 라멘','12시 전 입장으로 줄 회피. 12:05까지 파크 앞 도착','plan','Ikebukuro Station');
@@ -246,8 +284,8 @@ D.forEach((x,i)=>{
   const tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit';
   const n=x.steps.length;
   const stn=x.steps.map((s,j)=>'<div class="stn" style="left:'+(n>1?j/(n-1)*100:0)+'%" data-pos="'+(n>1?j/(n-1):0)+'"><span>'+s+'</span></div>').join('');
-  const btn=x.from&&x.m!=='plane'?'<div class="btns"><a class="btn" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵 길찾기</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>':'';
-  e.innerHTML='<div class="sc m-'+x.m+'"><div class="hd"><b>'+MODE[x.m]+' · '+x.dur+'</b><em>'+(x.fare||'')+'</em></div><div class="track"><div class="rail"></div>'+stn+'<div class="veh">'+(x.m==='plane'?planeSvg(x.steps[0]==='인천'?'#2f8a6c':'#f0677c'):(x.m==='local'?LOCAL:ICON[x.m]))+'</div></div>'+btn+(x.tip?'<p class="tip">'+x.tip+'</p>':'')+'</div>';
+  const btn=x.from&&x.m!=='plane'?'<div class="btns"><button class="btn" type="button" data-rs="'+i+'">📋 상세 경로</button><a class="btn alt" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>':'';
+  e.innerHTML='<div class="sc m-'+x.m+'"><div class="hd"><b>'+MODE[x.m]+' · '+x.dur+'</b><em>'+(x.fare||'')+'</em></div>'+(x.m==='plane'?'':rbar(x))+'<div class="track"><div class="rail"></div>'+stn+'<div class="veh">'+(x.m==='plane'?planeSvg(x.steps[0]==='인천'?'#2f8a6c':'#f0677c'):(x.m==='local'?LOCAL:ICON[x.m]))+'</div></div>'+btn+(x.tip?'<p class="tip">'+x.tip+'</p>':'')+'</div>';
  }
  e.dataset.day=curDay;document.getElementById('track').appendChild(e);els.push({e,x,i});
 });
@@ -438,15 +476,22 @@ async function drawSeg(k,from){
  if(live&&pickSeg(cur)!==k)return;
  clearMap();
  const T=isTr(x.m);const P=(r.path||[]).map(ll);const pts=T&&P.length?[P[0],P[P.length-1]]:P;
- if(T&&pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts,strokeOpacity:0,icons:[dash('#4a78c2')]})];}
+ const CO=T&&RT[x.title]&&RT[x.title].some(y=>y.co);
+ if(T&&pts.length&&!CO){polys=[new google.maps.Polyline({map:gmap,path:pts,strokeOpacity:0,icons:[dash('#4a78c2')]})];}
  else if(pts.length){polys=[new google.maps.Polyline({map:gmap,path:pts,strokeColor:'#fff',strokeOpacity:.95,strokeWeight:11,zIndex:1}),new google.maps.Polyline({map:gmap,path:pts,strokeColor:'#1a73e8',strokeOpacity:1,strokeWeight:6,zIndex:2})];}
  const b=new google.maps.LatLngBounds();pts.forEach(p=>b.extend(p));
+ if(CO){const rr=RT[x.title].filter(y=>y.co),pl=[];const A=GEO.places[x.from],Z=GEO.places[x.to];
+  const seq=[];if(A)seq.push({lat:A.lat,lng:A.lng});rr.forEach(y=>y.co.forEach(c=>seq.push({lat:c[0],lng:c[1]})));if(Z)seq.push({lat:Z.lat,lng:Z.lng});
+  for(let i=0;i+1<seq.length;i++){const ride=rr.some(y=>y.co[0][0]===seq[i].lat&&y.co[0][1]===seq[i].lng&&y.co[1][0]===seq[i+1].lat&&y.co[1][1]===seq[i+1].lng);const y=ride&&rr.find(y=>y.co[0][0]===seq[i].lat&&y.co[1][0]===seq[i+1].lat);
+   if(y){pl.push(new google.maps.Polyline({map:gmap,path:[seq[i],seq[i+1]],strokeColor:'#fff',strokeOpacity:.95,strokeWeight:11,zIndex:1}),new google.maps.Polyline({map:gmap,path:[seq[i],seq[i+1]],strokeColor:y.c,strokeOpacity:1,strokeWeight:6,zIndex:2}));}
+   else pl.push(new google.maps.Polyline({map:gmap,path:[seq[i],seq[i+1]],strokeOpacity:0,icons:[dash('#7a7f87')],zIndex:1}));}
+  seq.forEach(q=>b.extend(q));polys=polys.concat(pl);}
  if(pts.length){const a=pts[0],z=pts[pts.length-1];
   if(!live)mks.push(new google.maps.Marker({map:gmap,position:a,label:'출'}));mks.push(new google.maps.Marker({map:gmap,position:z,label:'도'}));}
  if(myPos)b.extend(myPos);if(!b.isEmpty())(lastB=b,gmap.fitBounds(b,36));
  const mins=r.durationMillis?Math.max(1,Math.round(r.durationMillis/60000)):null;
  const dest=x.title.replace(/^.*?→\s*/,'');
- if(T)tag((live?'내 위치 → ':'')+dest+' · '+x.dur+' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 구글맵 버튼)');
+ if(T)tag((live?'내 위치 → ':'')+dest+' · '+x.dur+(CO?' · 색 선=노선(역 위치 대략) · 정확한 환승은 구글맵 버튼':' · 점선=직선 표시 (일본 전철 환승 경로는 구글 API 미제공 → 구글맵 버튼)'));
  else if(live&&mins){const eta=new Date(Date.now()+mins*60000);tag((x.m==='walk'?'🚶 남은 도보 ':'🚕 남은 시간 ')+mins+'분 · '+fmtD(r.distanceMeters||0)+' · '+dest+' 도착 예정 '+String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0'));}
  else{if(x.m==='walk'&&mins){GEO.walk[pk(x)]={m:mins,d:r.distanceMeters||0};walkLabel(k);saveGeo();}tag(dest+(mins?' · 약 '+mins+'분':'')+(r.distanceMeters?' · '+fmtD(r.distanceMeters):''));}
 }
@@ -484,6 +529,31 @@ function locate(cb,silent){
   e=>{if(!silent)tag('위치 권한이 필요합니다 (브라우저 주소창 옆 자물쇠에서 허용)');},{enableHighAccuracy:true,timeout:15000});}
 document.getElementById('me').onclick=()=>locate(()=>{if(gready&&myPos){gmap.panTo(myPos);gmap.setZoom(15);tag('📍 현재 위치');}});
 rail.addEventListener('click',ev=>{const b=ev.target.closest('.here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
+
+// ---- 상세 경로 시트 (네이버식)
+const RS={el:null,open(i){const x=els[i].x,tm=x.m==='walk'?'walking':x.m==='taxi'?'driving':'transit',{r,tot,xf}=rsum(x);
+ if(!this.el){this.el=document.createElement('div');this.el.id='rsh';this.el.hidden=true;document.body.appendChild(this.el);this.el.addEventListener('click',e=>{if(e.target===this.el||e.target.closest('.x'))this.close();});}
+ const nm=s=>s.replace(/^.*?→\s*/,''),from=x.title.split('→')[0].trim(),to=nm(x.title);
+ const tab=(k,l)=>'<a'+(tm===k?' class="on"':'')+' href="'+gm(x.from,x.to,k)+'">'+l+'</a>';
+ const ic={walk:'🚶',sub:'🚇',xfer:'🔄',taxi:'🚕',train:'🚄',local:'🚆',plane:'✈️'};
+ const L=r.map((y,j)=>{const last=j===r.length-1,c=y.t==='walk'?'':'--lc:'+(y.c||LC.xfer);
+  let h='';
+  if(y.t==='walk')h='<b>도보 '+y.m+'분</b><small>'+y.a+' → '+y.b+(y.note?' · '+y.note:'')+'</small>';
+  else if(y.t==='xfer')h='<b>환승 · '+y.a+'</b><small>'+y.note+' (약 '+y.m+'분)</small>';
+  else h='<b><span class="ln">'+(y.line||'')+'</span>'+y.a+' → '+y.b+'</b><small>'+y.m+'분'+(y.n?' · '+y.n+'정거장':'')+(y.via?' · 경유 '+y.via:'')+(y.note?' · '+y.note:'')+'</small>';
+  return '<div class="st '+(y.t==='walk'?'walk':'')+(last?' last':'')+'" style="'+c+'"><div class="ic"><em>'+(ic[y.t]||'•')+'</em></div><div class="tx">'+h+'</div></div>';}).join('');
+ this.el.innerHTML='<div class="in"><div class="top"><b>길찾기</b><button class="x" type="button">✕</button></div>'+
+  '<div class="od"><div><span class="a">출발</span>'+from+'</div><div><span class="b">도착</span>'+to+'</div></div>'+
+  '<div class="tabs">'+tab('transit','🚇 대중교통')+tab('walking','🚶 도보')+tab('driving','🚕 택시')+'</div>'+
+  '<div class="big"><b>'+tot+'분</b><span>'+(x.fare||'')+(xf?' · 환승 '+xf+'회':'')+'</span></div>'+rbar(x).replace(/<div class="rmeta">[\s\S]*$/,'')+
+  '<div class="lst">'+L+'<div class="st last"><div class="ic"><em>📍</em></div><div class="tx"><b>'+to+' 도착</b></div></div></div>'+
+  '<div class="btns"><a class="btn" href="'+gm(x.from,x.to,tm)+'">🗺️ 구글맵으로 열기</a><button class="btn alt here" type="button" data-k="'+i+'">📍 내 위치에서</button></div>'+
+  '<p class="nt">시간·정거장 수는 추정치입니다. 실시간 환승·막차는 구글맵 대중교통으로 확인하세요.</p></div>';
+ this.el.hidden=false;},
+ close(){if(this.el)this.el.hidden=true;}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rs]');if(b){RS.open(+b.dataset.rs);return;}const h=ev.target.closest('#rsh .here');if(h){RS.close();}});
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('#rsh .here');if(!b)return;const k=+b.dataset.k;locate(()=>drawSeg(k,myPos));});
 
 // ---- 암호화 티켓 PDF (AES-256-GCM, 키=PBKDF2 600k회). 비밀번호는 이 기기에만 저장
 let ENC=null,KEYC=null,PW='';try{PW=localStorage.getItem('tl_pw')||''}catch(e){}
